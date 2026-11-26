@@ -230,12 +230,34 @@ Allows the user to syndicate their authentic client reviews onto **any external 
 
 ---
 
-## 7. Packaging & Theme Versioning Rules
+## 7. Packaging, Versioning & GitHub Auto-Sync
 
-Whenever modifying theme files:
-1. **Bump Version:** Increment `Version: 4.2.x` in `style.css` (line 7) AND `NYMIA_THEME_VERSION` in `functions.php` (line 25) so asset cache-busting stays in sync.
-2. **Packaging:** When zipping `c:\Users\Forman\Studio\dashboard\wp-content\themes\nymia-wp-theme`, ensure the root folder inside the zip is `nymia-wp-theme/` containing `style.css` and template files, and exclude development/documentation `.md` files (e.g., `SKILL.md`, `THEME-ANALYSIS.md`, `FUNCTION-ISSUES-REPORT.md`).
-3. **Verification Command:**
+* **GitHub Repository:** `https://github.com/mdabdullah21/nymia-wp-theme`
+* **Auto-Sync Tool:** `sync-github.py` (located in theme root).
+
+### 7.1. Automated Version Bump & GitHub Push
+Whenever modifying theme code, functions, or assets, execute the auto-sync script:
+```bash
+python sync-github.py "Summary of changes made"
+```
+This automatically:
+1. Increments the patch version in both `style.css` (`Version: 4.2.x`) and `functions.php` (`NYMIA_THEME_VERSION`).
+2. Stages all changes (`git add -A`).
+3. Creates a structured commit: `v4.2.x: Summary of changes made`.
+4. Creates a Git version tag: `v4.2.x`.
+5. Pushes directly to GitHub: `git push origin main --tags`.
+
+Options:
+* `--bump minor` or `--bump major`: Bump minor/major version instead of patch.
+* `--bump none`: Commit & push without incrementing version.
+* `--set-version 4.3.0`: Manually specify the version.
+* `--no-push`: Stage, bump, and commit locally without pushing to GitHub.
+
+### 7.2. Packaging Rules
+When packaging for manual upload:
+1. Ensure the root folder inside the zip is `nymia-wp-theme/` containing `style.css` and template files.
+2. Exclude development/documentation `.md` files (e.g., `SKILL.md`, `THEME-ANALYSIS.md`, `FUNCTION-ISSUES-REPORT.md`).
+3. Verification Command:
    ```powershell
    python -c "import zipfile; zf = zipfile.ZipFile(r'c:\Users\Forman\Studio\dashboard\wp-content\themes\nymia-wp-theme.zip'); print('style.css exists:', 'nymia-wp-theme/style.css' in zf.namelist())"
    ```
