@@ -1,0 +1,1276 @@
+/* ==========================================================================
+   Nymia Messages - Telegram-like Dark Theme Messaging Experience
+   ========================================================================== */
+
+/* Prevent page-level scrollbars - lock to viewport */
+html.nymia-messages-active,
+body.page-template-page-messages,
+body.page-messages,
+body:has(#nymia-messages-page),
+body.page-template-page-messages html {
+    height: 100% !important;
+    max-height: 100vh !important;
+    overflow: hidden !important;
+}
+
+body.page-template-page-messages .nymia-footer,
+body.page-messages .nymia-footer,
+body:has(#nymia-messages-page) .nymia-footer,
+body:has(#nymia-messages-page) footer,
+body.page-template-page-messages .nymia-floating-messenger,
+body.page-messages .nymia-floating-messenger,
+body:has(#nymia-messages-page) .nymia-floating-messenger {
+    display: none !important;
+}
+
+body.page-template-page-messages .nymia-container,
+body.page-messages .nymia-container,
+body:has(#nymia-messages-page) .nymia-container {
+    height: 100vh !important;
+    max-height: 100vh !important;
+    overflow: hidden !important;
+    display: flex;
+}
+
+body.page-template-page-messages .nymia-messages-main,
+body.page-messages .nymia-messages-main,
+body:has(#nymia-messages-page) .nymia-messages-main {
+    height: 100vh !important;
+    max-height: 100vh !important;
+    overflow: hidden !important;
+    display: flex;
+    flex-direction: column;
+    padding: 0 !important;
+    margin-bottom: 0 !important;
+    flex: 1;
+}
+
+/* Messages App Layout */
+.nymia-messages-page {
+    flex: 1;
+    display: flex;
+    height: calc(100vh - 65px);
+    max-height: calc(100vh - 65px);
+    overflow: hidden;
+    background: #0e0e11;
+    color: #e4e4e7;
+    position: relative;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+/* Scrollbars */
+.nymia-messages-page *::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+.nymia-messages-page *::-webkit-scrollbar-track {
+    background: transparent;
+}
+.nymia-messages-page *::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.15);
+    border-radius: 4px;
+}
+.nymia-messages-page *::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.25);
+}
+
+/* Left Panel: Contacts List */
+.nymia-messages-contacts-panel {
+    width: 340px;
+    min-width: 300px;
+    max-width: 380px;
+    border-right: 1px solid rgba(255, 255, 255, 0.08);
+    background: #121216;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    z-index: 10;
+}
+
+.nymia-messages-panel-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 20px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.nymia-messages-panel-heading h1 {
+    font-size: 20px;
+    font-weight: 700;
+    margin: 0;
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.nymia-messages-total {
+    background: rgba(191, 76, 26, 0.2);
+    color: #ff7a45;
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.nymia-chat-alerts-toggle {
+    background: transparent;
+    border: none;
+    color: #8c8c9a;
+    cursor: pointer;
+    padding: 6px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+}
+
+.nymia-chat-alerts-toggle:hover,
+.nymia-chat-alerts-toggle.is-active {
+    color: #ff7a45;
+    background: rgba(191, 76, 26, 0.12);
+}
+
+.nymia-chat-alerts-toggle svg {
+    width: 20px;
+    height: 20px;
+}
+
+/* Search Bar */
+.nymia-messages-search {
+    display: flex;
+    align-items: center;
+    padding: 8px 14px;
+    margin: 12px 16px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 10px;
+    gap: 10px;
+    transition: border-color 0.2s;
+}
+
+.nymia-messages-search:focus-within {
+    border-color: #bf4c1a;
+    background: rgba(255, 255, 255, 0.08);
+}
+
+.nymia-messages-search svg {
+    width: 18px;
+    height: 18px;
+    color: #71717a;
+    flex-shrink: 0;
+}
+
+.nymia-messages-search input {
+    background: transparent;
+    border: none;
+    outline: none;
+    color: #ffffff;
+    font-size: 14px;
+    width: 100%;
+}
+
+.nymia-messages-search input::placeholder {
+    color: #71717a;
+}
+
+/* Contact List */
+.nymia-messages-contact-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 4px 8px;
+}
+
+.nymia-message-contact {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    padding: 10px 12px;
+    margin-bottom: 4px;
+    background: transparent;
+    border: none;
+    border-radius: 12px;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: background 0.15s ease, transform 0.1s ease;
+    gap: 12px;
+}
+
+.nymia-message-contact:hover {
+    background: rgba(255, 255, 255, 0.06);
+}
+
+.nymia-message-contact.is-active {
+    background: rgba(191, 76, 26, 0.18);
+    border: 1px solid rgba(191, 76, 26, 0.3);
+}
+
+.nymia-message-contact-avatar-wrap {
+    position: relative;
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+}
+
+.nymia-message-contact-avatar {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+    background: #27272a;
+}
+
+.nymia-message-contact-avatar-wrap i.is-online {
+    position: absolute;
+    bottom: 1px;
+    right: 1px;
+    width: 12px;
+    height: 12px;
+    background: #22c55e;
+    border: 2px solid #121216;
+    border-radius: 50%;
+}
+
+.nymia-message-contact-copy {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.nymia-message-contact-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.nymia-message-contact-top strong {
+    font-size: 14px;
+    font-weight: 600;
+    color: #ffffff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.nymia-message-contact-top time {
+    font-size: 11px;
+    color: #71717a;
+    flex-shrink: 0;
+}
+
+.nymia-message-contact-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+    color: #a1a1aa;
+}
+
+.nymia-message-contact-bottom span {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 180px;
+}
+
+.nymia-message-contact-bottom b {
+    background: #bf4c1a;
+    color: #ffffff;
+    font-size: 11px;
+    padding: 1px 6px;
+    border-radius: 10px;
+    font-weight: 700;
+}
+
+.nymia-messages-loading,
+.nymia-messages-empty-list {
+    text-align: center;
+    padding: 30px 15px;
+    color: #71717a;
+    font-size: 14px;
+}
+
+/* Center Chat Panel */
+.nymia-messages-chat-panel {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    background: #09090c;
+    position: relative;
+    overflow: hidden;
+}
+
+/* Welcome empty screen */
+.nymia-messages-welcome {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px;
+    text-align: center;
+    color: #71717a;
+}
+
+.nymia-messages-welcome-icon {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.04);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 16px;
+    color: #bf4c1a;
+}
+
+.nymia-messages-welcome-icon svg {
+    width: 36px;
+    height: 36px;
+}
+
+.nymia-messages-welcome h2 {
+    font-size: 20px;
+    color: #ffffff;
+    margin-bottom: 6px;
+}
+
+.nymia-messages-active-chat {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    width: 100%;
+    overflow: hidden;
+}
+
+/* Chat Header */
+.nymia-messages-chat-header {
+    display: flex;
+    align-items: center;
+    padding: 12px 20px;
+    background: #121216;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    gap: 12px;
+    z-index: 5;
+}
+
+.nymia-messages-back {
+    display: none;
+    background: none;
+    border: none;
+    color: #a1a1aa;
+    cursor: pointer;
+    padding: 6px;
+    border-radius: 8px;
+}
+
+.nymia-messages-chat-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    object-fit: cover;
+    background: #27272a;
+}
+
+.nymia-messages-chat-identity {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+.nymia-messages-chat-identity strong {
+    font-size: 15px;
+    color: #ffffff;
+    font-weight: 600;
+}
+
+.nymia-messages-chat-identity span {
+    font-size: 12px;
+    color: #71717a;
+}
+
+.nymia-messages-call {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: #22c55e;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.nymia-messages-call:hover:not(:disabled) {
+    background: #22c55e;
+    color: #ffffff;
+    box-shadow: 0 0 12px rgba(34, 197, 94, 0.4);
+    transform: scale(1.05);
+}
+
+.nymia-messages-call:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.nymia-messages-call svg {
+    width: 18px;
+    height: 18px;
+}
+
+/* Chat Stream */
+.nymia-messages-stream {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.nymia-messages-start {
+    margin: auto;
+    text-align: center;
+    color: #71717a;
+}
+
+.nymia-messages-start span {
+    font-size: 18px;
+    font-weight: 600;
+    color: #ffffff;
+}
+
+/* Message Rows */
+.nymia-message-row {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+    position: relative;
+    max-width: 75%;
+}
+
+.nymia-message-row.is-own {
+    align-self: flex-end;
+    flex-direction: row-reverse;
+}
+
+.nymia-message-avatar {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    object-fit: cover;
+    margin-bottom: 4px;
+}
+
+.nymia-message-body {
+    position: relative;
+}
+
+.nymia-message-bubble {
+    padding: 10px 14px;
+    border-radius: 16px;
+    background: #1e1e24;
+    color: #f4f4f5;
+    font-size: 14px;
+    line-height: 1.45;
+    word-break: break-word;
+    border-bottom-left-radius: 4px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+.nymia-message-row.is-own .nymia-message-bubble {
+    background: linear-gradient(135deg, #bf4c1a 0%, #a43810 100%);
+    color: #ffffff;
+    border-bottom-left-radius: 16px;
+    border-bottom-right-radius: 4px;
+}
+
+.nymia-message-bubble p {
+    margin: 0;
+}
+
+.nymia-message-bubble time {
+    display: block;
+    font-size: 10px;
+    opacity: 0.7;
+    margin-top: 4px;
+    text-align: right;
+}
+
+/* Message Images & Attachments */
+.nymia-message-image-open {
+    display: block;
+    background: none;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 6px;
+    max-width: 280px;
+    transition: opacity 0.2s, transform 0.2s;
+}
+
+.nymia-message-image-open:hover {
+    opacity: 0.92;
+    transform: scale(1.02);
+}
+
+.nymia-message-image {
+    display: block;
+    max-width: 100%;
+    max-height: 260px;
+    border-radius: 10px;
+    object-fit: cover;
+}
+
+.nymia-message-file {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    background: rgba(0, 0, 0, 0.2);
+    border-radius: 8px;
+    color: #ffffff;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 500;
+    margin-bottom: 4px;
+}
+
+.nymia-message-file:hover {
+    text-decoration: underline;
+}
+
+/* Reactions Display on Bubble */
+.nymia-bubble-reactions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 6px;
+}
+
+.nymia-bubble-reaction-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 7px;
+    background: rgba(0, 0, 0, 0.3);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.nymia-bubble-reaction-pill:hover,
+.nymia-bubble-reaction-pill.has-reacted {
+    background: rgba(191, 76, 26, 0.35);
+    border-color: #bf4c1a;
+}
+
+/* Message Actions (Three-dot Menu) */
+.nymia-message-actions {
+    position: relative;
+    opacity: 0;
+    transition: opacity 0.15s ease;
+}
+
+.nymia-message-row:hover .nymia-message-actions,
+.nymia-message-actions:focus-within {
+    opacity: 1;
+}
+
+.nymia-message-menu-toggle {
+    background: transparent;
+    border: none;
+    color: #71717a;
+    padding: 4px;
+    border-radius: 6px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.nymia-message-menu-toggle:hover {
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.nymia-message-menu-toggle svg {
+    width: 18px;
+    height: 18px;
+}
+
+/* Floating Context Menu */
+.nymia-message-menu {
+    position: absolute;
+    bottom: calc(100% + 4px);
+    right: 0;
+    background: #18181b;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+    border-radius: 12px;
+    padding: 6px;
+    z-index: 100;
+    display: none;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 170px;
+}
+
+.nymia-message-row.is-own .nymia-message-menu {
+    right: 0;
+}
+
+.nymia-message-menu.is-open {
+    display: flex !important;
+}
+
+.nymia-message-menu[hidden] {
+    display: none !important;
+}
+
+.nymia-message-menu-reactions {
+    display: flex;
+    gap: 4px;
+    padding: 4px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.nymia-message-reaction {
+    background: transparent;
+    border: none;
+    font-size: 18px;
+    padding: 4px 6px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: transform 0.15s ease;
+}
+
+.nymia-message-reaction:hover {
+    transform: scale(1.3);
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.nymia-message-edit,
+.nymia-message-delete,
+.nymia-message-unsend {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: transparent;
+    border: none;
+    padding: 8px 10px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    width: 100%;
+    text-align: left;
+    transition: background 0.15s ease, color 0.15s ease;
+}
+
+.nymia-message-edit {
+    color: #e4e4e7;
+}
+
+.nymia-message-edit:hover {
+    background: rgba(255, 255, 255, 0.08);
+    color: #ffffff;
+}
+
+.nymia-message-delete,
+.nymia-message-unsend {
+    color: #ef4444;
+}
+
+.nymia-message-delete:hover,
+.nymia-message-unsend:hover {
+    background: rgba(239, 68, 68, 0.12);
+}
+
+.nymia-message-edit svg,
+.nymia-message-delete svg,
+.nymia-message-unsend svg {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+}
+
+/* Clickable URLs inside messages */
+.nymia-message-link {
+    color: #38bdf8;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    word-break: break-all;
+    font-weight: 500;
+    transition: color 0.15s ease;
+}
+
+.nymia-message-row.is-own .nymia-message-link {
+    color: #fed7aa;
+}
+
+.nymia-message-link:hover {
+    color: #93c5fd;
+}
+
+.nymia-message-row.is-own .nymia-message-link:hover {
+    color: #ffffff;
+}
+
+.nymia-message-edited {
+    font-size: 10px;
+    opacity: 0.65;
+    margin-left: 5px;
+    font-style: italic;
+}
+
+/* Message Edit Bar */
+.nymia-chat-edit-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 16px;
+    background: #19191e;
+    border-top: 1px solid rgba(191, 76, 26, 0.3);
+    border-left: 3px solid #bf4c1a;
+}
+
+.nymia-chat-edit-content {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    flex: 1;
+}
+
+.nymia-chat-edit-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.nymia-chat-edit-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: #bf4c1a;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.nymia-chat-edit-preview {
+    font-size: 12px;
+    color: #a1a1aa;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.nymia-chat-edit-cancel {
+    background: transparent;
+    border: none;
+    color: #71717a;
+    font-size: 20px;
+    cursor: pointer;
+    padding: 2px 6px;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+}
+
+.nymia-chat-edit-cancel:hover {
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.08);
+}
+
+/* Attachment Preview Bar */
+.nymia-messages-attachment-preview {
+    display: none;
+    padding: 10px 18px;
+    background: #141418;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    gap: 10px;
+    overflow-x: auto;
+}
+
+.nymia-messages-attachment-preview.is-visible {
+    display: flex;
+}
+
+.nymia-preview-item {
+    position: relative;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: #1f1f24;
+    flex-shrink: 0;
+}
+
+.nymia-preview-item img {
+    height: 60px;
+    width: auto;
+    display: block;
+}
+
+.nymia-preview-item .is-file {
+    height: 60px;
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    font-size: 12px;
+    color: #e4e4e7;
+}
+
+.nymia-preview-remove {
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    background: rgba(0, 0, 0, 0.7);
+    color: #ffffff;
+    border: none;
+    border-radius: 50%;
+    width: 18px;
+    height: 18px;
+    font-size: 11px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+/* Message Composer */
+.nymia-messages-composer {
+    display: flex;
+    align-items: flex-end;
+    padding: 12px 18px;
+    background: #121216;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    gap: 10px;
+}
+
+.nymia-messages-attach {
+    background: transparent;
+    border: none;
+    color: #8c8c9a;
+    padding: 8px;
+    border-radius: 8px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: color 0.15s ease;
+}
+
+.nymia-messages-attach:hover {
+    color: #ff7a45;
+    background: rgba(191, 76, 26, 0.1);
+}
+
+.nymia-messages-attach svg {
+    width: 22px;
+    height: 22px;
+}
+
+#nymia-messages-input {
+    flex: 1;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    padding: 10px 14px;
+    color: #ffffff;
+    font-size: 14px;
+    font-family: inherit;
+    resize: none;
+    max-height: 120px;
+    outline: none;
+    line-height: 1.4;
+    transition: border-color 0.2s;
+}
+
+#nymia-messages-input:focus {
+    border-color: #bf4c1a;
+}
+
+.nymia-messages-send {
+    width: 40px;
+    height: 40px;
+    background: linear-gradient(135deg, #bf4c1a 0%, #99380f 100%);
+    border: none;
+    border-radius: 50%;
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: transform 0.15s, box-shadow 0.15s;
+}
+
+.nymia-messages-send:hover {
+    transform: scale(1.06);
+    box-shadow: 0 0 14px rgba(191, 76, 26, 0.5);
+}
+
+.nymia-messages-send svg {
+    width: 18px;
+    height: 18px;
+}
+
+/* Right Panel: Details */
+.nymia-messages-details-panel {
+    width: 280px;
+    border-left: 1px solid rgba(255, 255, 255, 0.06);
+    background: #121216;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+}
+
+.nymia-messages-details-empty {
+    padding: 30px 20px;
+    text-align: center;
+    color: #71717a;
+    font-size: 13px;
+    margin: auto 0;
+}
+
+.nymia-messages-details-content {
+    padding: 24px 20px;
+    text-align: center;
+}
+
+.nymia-messages-details-avatar {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    object-fit: cover;
+    margin: 0 auto 12px;
+    border: 2px solid #bf4c1a;
+}
+
+.nymia-messages-details-name {
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 4px;
+    color: #ffffff;
+}
+
+.nymia-messages-details-status {
+    font-size: 13px;
+    color: #22c55e;
+    margin-bottom: 20px;
+}
+
+.nymia-messages-details-counts {
+    display: flex;
+    background: rgba(255, 255, 255, 0.04);
+    border-radius: 12px;
+    padding: 12px;
+    gap: 8px;
+}
+
+.nymia-messages-details-counts div {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.nymia-messages-details-counts strong {
+    font-size: 18px;
+    color: #ffffff;
+}
+
+.nymia-messages-details-counts span {
+    font-size: 12px;
+    color: #71717a;
+}
+
+/* ==========================================================================
+   Image Lightbox Popup
+   ========================================================================== */
+.nymia-image-lightbox {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(0, 0, 0, 0.88);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    z-index: 999999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 30px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease;
+}
+
+.nymia-image-lightbox.is-open {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.nymia-lightbox-content {
+    position: relative;
+    max-width: 90vw;
+    max-height: 88vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.nymia-lightbox-img {
+    max-width: 90vw;
+    max-height: 82vh;
+    border-radius: 12px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8);
+    object-fit: contain;
+    transform: scale(0.95);
+    transition: transform 0.25s ease;
+}
+
+.nymia-image-lightbox.is-open .nymia-lightbox-img {
+    transform: scale(1);
+}
+
+.nymia-lightbox-actions {
+    margin-top: 14px;
+    display: flex;
+    gap: 12px;
+}
+
+.nymia-lightbox-btn {
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    color: #ffffff;
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: background 0.2s;
+}
+
+.nymia-lightbox-btn:hover {
+    background: rgba(255, 255, 255, 0.22);
+}
+
+.nymia-lightbox-close {
+    position: absolute;
+    top: 20px;
+    right: 24px;
+    background: rgba(255, 255, 255, 0.1);
+    border: none;
+    color: #ffffff;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s;
+}
+
+.nymia-lightbox-close:hover {
+    background: rgba(255, 255, 255, 0.25);
+}
+
+/* ==========================================================================
+   Audio Call Modal Overlay
+   ========================================================================== */
+.nymia-call-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(8, 8, 10, 0.92);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    z-index: 999998;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+}
+
+.nymia-call-overlay.is-active {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.nymia-call-card {
+    background: linear-gradient(180deg, #18181f 0%, #121216 100%);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 28px;
+    width: 360px;
+    max-width: 90vw;
+    padding: 40px 24px;
+    text-align: center;
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.7);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.nymia-call-avatar-wrap {
+    position: relative;
+    width: 110px;
+    height: 110px;
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.nymia-call-avatar {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    object-fit: cover;
+    z-index: 2;
+    border: 3px solid #bf4c1a;
+}
+
+/* Radar pulse animation */
+.nymia-pulse-ring {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    border: 2px solid rgba(191, 76, 26, 0.6);
+    animation: nymia-pulse 2s infinite ease-out;
+    z-index: 1;
+}
+
+@keyframes nymia-pulse {
+    0% {
+        transform: scale(0.95);
+        opacity: 0.8;
+    }
+    100% {
+        transform: scale(1.6);
+        opacity: 0;
+    }
+}
+
+.nymia-call-user-name {
+    font-size: 22px;
+    font-weight: 700;
+    color: #ffffff;
+    margin-bottom: 6px;
+}
+
+.nymia-call-status-text {
+    font-size: 14px;
+    color: #a1a1aa;
+    margin-bottom: 30px;
+}
+
+.nymia-call-actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    width: 100%;
+}
+
+.nymia-call-btn {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.2s, box-shadow 0.2s;
+    color: #ffffff;
+}
+
+.nymia-call-btn svg {
+    width: 24px;
+    height: 24px;
+}
+
+.nymia-call-btn:hover {
+    transform: scale(1.1);
+}
+
+.nymia-call-btn-accept {
+    background: #22c55e;
+    box-shadow: 0 8px 24px rgba(34, 197, 94, 0.4);
+}
+
+.nymia-call-btn-decline,
+.nymia-call-btn-end {
+    background: #ef4444;
+    box-shadow: 0 8px 24px rgba(239, 68, 68, 0.4);
+}
+
+.nymia-call-btn-mute {
+    background: rgba(255, 255, 255, 0.12);
+    color: #ffffff;
+}
+
+.nymia-call-btn-mute.is-muted {
+    background: #f59e0b;
+}
+
+/* ==========================================================================
+   Responsive Adaptations
+   ========================================================================== */
+@media (max-width: 1024px) {
+    .nymia-messages-details-panel {
+        display: none;
+    }
+}
+
+@media (max-width: 768px) {
+    .nymia-messages-contacts-panel {
+        width: 100%;
+        max-width: 100%;
+    }
+
+    .nymia-messages-chat-panel {
+        display: none;
+    }
+
+    .nymia-messages-page.has-active-chat .nymia-messages-contacts-panel {
+        display: none;
+    }
+
+    .nymia-messages-page.has-active-chat .nymia-messages-chat-panel {
+        display: flex;
+    }
+
+    .nymia-messages-back {
+        display: block;
+    }
+}
