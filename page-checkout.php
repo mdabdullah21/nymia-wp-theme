@@ -8,7 +8,9 @@
 
 // Check if user is logged in
 if (!is_user_logged_in()) {
-    wp_redirect(home_url('/login?redirect_to=' . urlencode(home_url($_SERVER['REQUEST_URI']))));
+    $redirect_target = home_url($_SERVER['REQUEST_URI'] ?? '/checkout/');
+    $login_target = function_exists('nymia_get_login_url') ? nymia_get_login_url($redirect_target) : home_url('/login/?redirect_to=' . urlencode($redirect_target));
+    wp_redirect($login_target);
     exit;
 }
 
@@ -105,13 +107,24 @@ if ($item_type === 'ebook') {
         exit;
     }
 
+    $selected_tier = isset($_GET['tier']) ? sanitize_key($_GET['tier']) : 'basic';
+    $tiers = !empty($gig['pricing_tiers']) ? (is_array($gig['pricing_tiers']) ? $gig['pricing_tiers'] : json_decode($gig['pricing_tiers'], true)) : array();
+    $tier_data = $tiers[$selected_tier] ?? ($tiers['basic'] ?? array());
+
     $item_title = $gig['title'] ?? __('Marketplace Service Gig', 'nymia');
+    if (!empty($tier_data['name'])) {
+        $item_title .= ' (' . $tier_data['name'] . ')';
+    }
     $item_author = __('Verified Specialist', 'nymia');
-    $item_price = (float)($gig['price'] ?? 0);
+    $item_price = (float)($tier_data['price'] ?? ($gig['price'] ?? 0));
     $offer_scope = $gig['description'] ?? '';
-    $offer_days = absint($gig['delivery_days'] ?? 3);
-    $offer_revs = 2;
-    $redirect_url = home_url('/services/');
+    if (!empty($tier_data['bullets']) && is_array($tier_data['bullets'])) {
+        $offer_scope .= "\n\nPackage Features:\n• " . implode("\n• ", $tier_data['bullets']);
+    }
+    $offer_days = absint($tier_data['days'] ?? ($gig['delivery_days'] ?? 3));
+    $offer_revs = absint($tier_data['revisions'] ?? 2);
+    $item_image = $gig['thumbnail_url'] ?? '';
+    $redirect_url = home_url('/services/' . ($gig['slug'] ?? ''));
 }
 
 // Gateway Settings

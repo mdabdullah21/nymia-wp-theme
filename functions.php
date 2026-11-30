@@ -11,7 +11,7 @@
  * - Dashboard data management
  * 
  * @package Nymia
- * @version 4.2.5
+ * @version 4.3.1
  */
 
 // ==========================================
@@ -22,7 +22,7 @@ if (!defined('ABSPATH')) {
 }
 
 if (!defined('NYMIA_THEME_VERSION')) {
-    define('NYMIA_THEME_VERSION', '4.2.5');
+    define('NYMIA_THEME_VERSION', '4.3.1');
 }
 
 /**
@@ -62,16 +62,15 @@ add_action('admin_init', function() {
     }
     if (is_user_logged_in() && !current_user_can('administrator') && !is_super_admin()) {
         $user_id = get_current_user_id();
-        $is_rep  = class_exists('Nymia_Marketplace_RBAC') && Nymia_Marketplace_RBAC::is_sales_rep($user_id);
-        $role    = class_exists('Nymia_Marketplace_RBAC') ? Nymia_Marketplace_RBAC::get_primary_role($user_id) : '';
-        if ($is_rep) {
-            wp_safe_redirect(home_url('/rep-dashboard/'));
+        $role = class_exists('Nymia_Marketplace_RBAC') ? Nymia_Marketplace_RBAC::get_primary_role($user_id) : '';
+        if ($role === 'sales_rep') {
+            wp_redirect(home_url('/rep-dashboard'));
             exit;
         } elseif ($role === 'client') {
-            wp_safe_redirect(home_url('/client-portal/'));
+            wp_redirect(home_url('/client-portal'));
             exit;
         } else {
-            wp_safe_redirect(home_url('/'));
+            wp_redirect(home_url('/'));
             exit;
         }
     }
@@ -102,6 +101,12 @@ function nymia_theme_setup() {
     // ENABLE THEME FEATURES
     add_theme_support('title-tag');                    // WordPress manages document title
     add_theme_support('post-thumbnails');              // Enable featured images
+    add_theme_support('custom-logo', array(
+        'height'      => 80,
+        'width'       => 240,
+        'flex-height' => true,
+        'flex-width'  => true,
+    ));
     add_theme_support('html5', array(
         'search-form',                                  // HTML5 search form markup
         'comment-form',                                 // HTML5 comment form markup
@@ -112,8 +117,10 @@ function nymia_theme_setup() {
     
     // REGISTER NAVIGATION MENUS
     register_nav_menus(array(
-        'primary' => __('Primary Menu', 'nymia'),       // Main site navigation
-        'sidebar' => __('Sidebar Menu', 'nymia'),       // Sidebar navigation
+        'primary'           => __('Primary Menu', 'nymia'),       // Main site navigation
+        'sidebar'           => __('Sidebar Menu', 'nymia'),       // Sidebar navigation
+        'footer-categories' => __('Footer Categories Menu', 'nymia'),
+        'footer-support'    => __('Footer Support Menu', 'nymia'),
     ));
     
     // CREATE ESSENTIAL PAGES ON THEME ACTIVATION
@@ -3990,6 +3997,29 @@ require_once get_template_directory() . '/ebook-archive/includes/ebook-archive-f
 // AUTHENTICATION HANDLERS
 // ==========================================
 /**
+ * DYNAMIC GET LOGIN URL HELPER
+ * Resolves the active login page URL across all environments (supports /login/ and /page-login/)
+ */
+function nymia_get_login_url($redirect = '') {
+    static $cached_login_url = null;
+    if ($cached_login_url === null) {
+        $login_page = get_page_by_path('login');
+        $page_login = get_page_by_path('page-login');
+        if ($login_page) {
+            $cached_login_url = home_url('/login/');
+        } elseif ($page_login) {
+            $cached_login_url = home_url('/page-login/');
+        } else {
+            $cached_login_url = home_url('/login/');
+        }
+    }
+    $url = $cached_login_url;
+    if (!empty($redirect)) {
+        $url = add_query_arg('redirect_to', urlencode($redirect), $url);
+    }
+    return $url;
+}
+
 /**
  * CUSTOM LOGIN HANDLER
  * --------------------
@@ -3999,10 +4029,10 @@ require_once get_template_directory() . '/ebook-archive/includes/ebook-archive-f
  */
 function nymia_custom_login_handler() {
     // Only handle POST requests where log and pwd are provided
-    if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['log']) && isset($_POST['pwd'])) {
+    if (isset($_SERVER['REQUEST_METHOD']) && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['log']) && isset($_POST['pwd'])) {
         // Verify nonce if submitted from Nymia form
         if (isset($_POST['nymia_login_nonce']) && !wp_verify_nonce($_POST['nymia_login_nonce'], 'nymia_login_action')) {
-            wp_safe_redirect(add_query_arg(array('login' => 'failed', 'reason' => urlencode(__('Security check failed. Please refresh and try again.', 'nymia'))), home_url('/login/')));
+            wp_safe_redirect(add_query_arg(array('login' => 'failed', 'reason' => urlencode(__('Security check failed. Please refresh and try again.', 'nymia'))), nymia_get_login_url()));
             exit;
         }
 
@@ -4011,7 +4041,7 @@ function nymia_custom_login_handler() {
         $remember = !empty($_POST['rememberme']);
 
         if (empty($raw_login) || empty($raw_password)) {
-            wp_safe_redirect(add_query_arg(array('login' => 'failed', 'reason' => urlencode(__('Please provide both username/email and password.', 'nymia'))), home_url('/login/')));
+            wp_safe_redirect(add_query_arg(array('login' => 'failed', 'reason' => urlencode(__('Please provide both username/email and password.', 'nymia'))), nymia_get_login_url()));
             exit;
         }
 
@@ -4104,7 +4134,7 @@ function nymia_custom_login_handler() {
                 'login'  => 'failed',
                 'reason' => urlencode($error_msg),
                 'user'   => urlencode($raw_login)
-            ), home_url('/login/')));
+            ), nymia_get_login_url()));
             exit;
         }
     }
@@ -4117,12 +4147,12 @@ add_action('init', 'nymia_custom_login_handler');
 function nymia_redirect_login_page() {
     global $pagenow;
     
-    // Redirect wp-login.php to /login/
-    if (isset($pagenow) && $pagenow === 'wp-login.php' && $_SERVER['REQUEST_METHOD'] === 'GET') {
+    // Redirect wp-login.php to active login URL
+    if (isset($pagenow) && $pagenow === 'wp-login.php' && isset($_SERVER['REQUEST_METHOD']) && $_SERVER['REQUEST_METHOD'] === 'GET') {
         $action = isset($_GET['action']) ? sanitize_key($_GET['action']) : '';
         // Allow logout, lostpassword, resetpass, postpass to function
         if (empty($action) || $action === 'login') {
-            $login_page = home_url('/login/');
+            $login_page = nymia_get_login_url();
             if (!empty($_GET['redirect_to'])) {
                 $login_page = add_query_arg('redirect_to', urlencode($_GET['redirect_to']), $login_page);
             }
@@ -4897,8 +4927,8 @@ function nymia_restrict_page_access() {
             strpos($request_uri, 'wp-login.php') === false) {
             
             // PROTECT: Only restrict access to pages that require login
-            // Allow: front page, home, single-audio, single-ebook, single-post, audio, ebook, policies, login, dashboard, services, gigs
-            $public_pages = array('single-audio', 'single-ebook', 'single-post', 'audio', 'ebook', 'policies', 'login', 'dashboard', 'services', 'gigs');
+            // Allow: front page, home, single-audio, single-ebook, single-post, audio, ebook, policies, login, page-login, dashboard, services, gigs, checkout, help, contact
+            $public_pages = array('single-audio', 'single-ebook', 'single-post', 'audio', 'ebook', 'policies', 'login', 'page-login', 'dashboard', 'services', 'gigs', 'checkout', 'help', 'contact');
             $is_public_page = false;
             foreach ($public_pages as $public_page) {
                 if (strpos($request_uri, $public_page) !== false) {
@@ -4920,7 +4950,7 @@ function nymia_restrict_page_access() {
                 
                 // Redirect protected pages to login
                 if ($is_protected) {
-                    wp_redirect(home_url('/login/'));
+                    wp_redirect(nymia_get_login_url(home_url($_SERVER['REQUEST_URI'])));
                     exit;
                 }
             }
@@ -9574,5 +9604,314 @@ add_action('template_redirect', function() {
 // NYMIA ENTERPRISE MARKETPLACE ARCHITECTURE
 // ==========================================
 require_once get_template_directory() . '/inc/marketplace/marketplace-loader.php';
+
+/**
+ * ============================================================================
+ * AANUR MARKETPLACE AUDIT ENHANCEMENTS: REWRITE RULES, SEO, SCHEMA & OPTIMIZATIONS
+ * ============================================================================
+ */
+
+// 1. Gig Pages Dedicated URL Rewrite Rules & Query Vars
+add_action('init', function() {
+    add_rewrite_rule('^services/([^/]+)/?$', 'index.php?pagename=services&gig_slug=$matches[1]', 'top');
+});
+
+add_filter('query_vars', function($vars) {
+    $vars[] = 'gig_slug';
+    return $vars;
+});
+
+// 2. Customizer Settings for Brand Social Icons
+add_action('customize_register', function($wp_customize) {
+    $wp_customize->add_section('aanur_social_section', array(
+        'title'    => __('Aanur Social Media Links', 'nymia'),
+        'priority' => 35,
+    ));
+
+    $socials = array(
+        'aanur_social_twitter'  => 'X / Twitter URL',
+        'aanur_social_linkedin' => 'LinkedIn URL',
+        'aanur_social_facebook' => 'Facebook URL',
+        'aanur_social_github'   => 'GitHub URL',
+        'aanur_social_dribbble' => 'Dribbble URL',
+    );
+
+    foreach ($socials as $id => $label) {
+        $wp_customize->add_setting($id, array(
+            'default'           => '',
+            'sanitize_callback' => 'esc_url_raw',
+        ));
+        $wp_customize->add_control($id, array(
+            'label'    => __($label, 'nymia'),
+            'section'  => 'aanur_social_section',
+            'type'     => 'url',
+        ));
+    }
+});
+
+// 3. Document Title Optimization
+add_filter('document_title_parts', function($title_parts) {
+    $site_name = get_bloginfo('name');
+    if (empty($site_name) || $site_name === 'WordPress') {
+        $site_name = 'Aanur';
+    }
+
+    if (is_front_page() || is_home()) {
+        $title_parts['title'] = 'Hire Vetted Web & Design Freelancers | ' . $site_name . ' Marketplace';
+        $title_parts['tagline'] = '';
+    } elseif (is_page('services')) {
+        $gig_slug = get_query_var('gig_slug');
+        if (empty($gig_slug) && isset($_GET['gig'])) {
+            $gig_slug = sanitize_title($_GET['gig']);
+        }
+        if ($gig_slug && class_exists('Marketplace_Gigs')) {
+            $gig = Marketplace_Gigs::get_by_slug($gig_slug);
+            if ($gig) {
+                $title_parts['title'] = esc_html($gig->title) . ' | ' . $site_name;
+            }
+        }
+    }
+    return $title_parts;
+});
+
+// 4. On-Page SEO Fallback, Social Tags & Robots Directives
+add_action('wp_head', 'aanur_marketplace_seo_meta', 1);
+function aanur_marketplace_seo_meta() {
+    $site_name = get_bloginfo('name');
+    if (empty($site_name) || $site_name === 'WordPress') {
+        $site_name = 'Aanur';
+    }
+
+    // A. Robots NoIndex for Private / App Pages
+    $private_slugs = array(
+        'earnings', 'create', 'profile', 'messages', 'checkout', 
+        'verify-email', 'page-login', 'login', 'client-portal', 
+        'rep-dashboard', 'admin-dashboard', 'single-audio', 'single-ebook', 'single-post'
+    );
+    
+    $is_private = false;
+    if (is_page($private_slugs) || is_404() || is_search()) {
+        $is_private = true;
+    }
+    if (is_singular(array('audio', 'ebook', 'nymia_social_post'))) {
+        $is_private = true;
+    }
+
+    if ($is_private) {
+        echo '<meta name="robots" content="noindex, nofollow" />' . "\n";
+    }
+
+    // B. Customizer Site Icon / Favicon fallback
+    if (!has_site_icon()) {
+        $favicon = get_template_directory_uri() . '/favicon.ico';
+        echo '<link rel="icon" href="' . esc_url($favicon) . '" sizes="any" />' . "\n";
+    }
+
+    // C. SEO Fallback when no third-party SEO plugin is active
+    if (!defined('WPSEO_VERSION') && !class_exists('RankMath') && !defined('AIOSEO_VERSION')) {
+        $site_desc = get_bloginfo('description');
+        if (empty($site_desc)) {
+            $site_desc = 'Hire vetted freelance developers, designers, and Shopify experts with secure escrow protection on ' . $site_name . '.';
+        }
+
+        $page_title = wp_get_document_title();
+        $meta_desc = $site_desc;
+        $canonical_url = home_url(add_query_arg(array(), $GLOBALS['wp']->request ?? ''));
+        $og_image = get_template_directory_uri() . '/assets/images/og-default.jpg';
+
+        if (has_custom_logo()) {
+            $logo_id = get_theme_mod('custom_logo');
+            $logo_src = wp_get_attachment_image_src($logo_id, 'full');
+            if (!empty($logo_src[0])) {
+                $og_image = $logo_src[0];
+            }
+        }
+
+        if (is_singular()) {
+            global $post;
+            if ($post) {
+                if (!empty($post->post_excerpt)) {
+                    $meta_desc = wp_strip_all_tags($post->post_excerpt);
+                } elseif (!empty($post->post_content)) {
+                    $meta_desc = wp_trim_words(wp_strip_all_tags($post->post_content), 28, '...');
+                }
+                if (has_post_thumbnail($post->ID)) {
+                    $thumb = wp_get_attachment_image_src(get_post_thumbnail_id($post->ID), 'large');
+                    if (!empty($thumb[0])) {
+                        $og_image = $thumb[0];
+                    }
+                }
+                $canonical_url = get_permalink($post->ID);
+            }
+        } elseif (is_page('services')) {
+            $gig_slug = get_query_var('gig_slug') ?: (isset($_GET['gig']) ? sanitize_title($_GET['gig']) : '');
+            if ($gig_slug && class_exists('Marketplace_Gigs')) {
+                $gig = Marketplace_Gigs::get_by_slug($gig_slug);
+                if ($gig) {
+                    $page_title = esc_html($gig->title) . ' | ' . $site_name;
+                    if (!empty($gig->description)) {
+                        $meta_desc = wp_trim_words(wp_strip_all_tags($gig->description), 28, '...');
+                    }
+                    $canonical_url = home_url('/services/' . $gig->slug . '/');
+                    if (!empty($gig->thumbnail_url)) {
+                        $og_image = $gig->thumbnail_url;
+                    }
+                }
+            }
+        }
+
+        echo '<meta name="description" content="' . esc_attr($meta_desc) . '" />' . "\n";
+        echo '<meta property="og:locale" content="' . esc_attr(get_locale()) . '" />' . "\n";
+        echo '<meta property="og:type" content="' . (is_single() ? 'article' : 'website') . '" />' . "\n";
+        echo '<meta property="og:title" content="' . esc_attr($page_title) . '" />' . "\n";
+        echo '<meta property="og:description" content="' . esc_attr($meta_desc) . '" />' . "\n";
+        echo '<meta property="og:url" content="' . esc_url($canonical_url) . '" />' . "\n";
+        echo '<meta property="og:site_name" content="' . esc_attr($site_name) . '" />' . "\n";
+        echo '<meta property="og:image" content="' . esc_url($og_image) . '" />' . "\n";
+        echo '<meta name="twitter:card" content="summary_large_image" />' . "\n";
+        echo '<meta name="twitter:title" content="' . esc_attr($page_title) . '" />' . "\n";
+        echo '<meta name="twitter:description" content="' . esc_attr($meta_desc) . '" />' . "\n";
+        echo '<meta name="twitter:image" content="' . esc_url($og_image) . '" />' . "\n";
+
+        // JSON-LD: Organization + WebSite with SearchAction on Homepage
+        if (is_front_page() || is_home()) {
+            $schema = array(
+                '@context' => 'https://schema.org',
+                '@graph'   => array(
+                    array(
+                        '@type' => 'Organization',
+                        '@id'   => home_url('/#organization'),
+                        'name'  => $site_name,
+                        'url'   => home_url('/'),
+                        'logo'  => $og_image,
+                    ),
+                    array(
+                        '@type' => 'WebSite',
+                        '@id'   => home_url('/#website'),
+                        'url'   => home_url('/'),
+                        'name'  => $site_name,
+                        'publisher' => array('@id' => home_url('/#organization')),
+                        'potentialAction' => array(
+                            '@type' => 'SearchAction',
+                            'target' => home_url('/services/?q={search_term_string}'),
+                            'query-input' => 'required name=search_term_string',
+                        ),
+                    ),
+                ),
+            );
+            echo '<script type="application/ld+json">' . json_encode($schema, JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT) . '</script>' . "\n";
+        }
+    }
+}
+
+// 5. Exclude Private Pages & Author/Users from WordPress XML Sitemaps
+add_filter('wp_sitemaps_add_provider', function($provider, $name) {
+    if ($name === 'users') {
+        return false; // Prevent exposing /author/admin/
+    }
+    return $provider;
+}, 10, 2);
+
+add_filter('wp_sitemaps_posts_query_args', function($args, $post_type) {
+    if ($post_type === 'page') {
+        $private_slugs = array(
+            'earnings', 'create', 'profile', 'messages', 'checkout', 
+            'verify-email', 'page-login', 'login', 'client-portal', 
+            'rep-dashboard', 'admin-dashboard', 'single-audio', 'single-ebook', 'single-post'
+        );
+        $exclude_ids = array();
+        foreach ($private_slugs as $slug) {
+            $page = get_page_by_path($slug);
+            if ($page) {
+                $exclude_ids[] = $page->ID;
+            }
+        }
+        if (!empty($exclude_ids)) {
+            $existing = isset($args['post__not_in']) ? (array) $args['post__not_in'] : array();
+            $args['post__not_in'] = array_merge($existing, $exclude_ids);
+        }
+    }
+    return $args;
+}, 10, 2);
+
+// 6. Performance Optimization: Defer Non-Critical Theme JavaScript
+add_filter('script_loader_tag', function($tag, $handle, $src) {
+    if (is_admin()) {
+        return $tag;
+    }
+    $defer_scripts = array(
+        'nymia-script',
+        'nymia-followers-script',
+        'nymia-notifications-script',
+        'nymia-zego-uikit'
+    );
+    if (in_array($handle, $defer_scripts, true)) {
+        if (strpos($tag, 'defer') === false && strpos($tag, 'async') === false) {
+            return str_replace(' src', ' defer src', $tag);
+        }
+    }
+    return $tag;
+}, 10, 3);
+
+/**
+ * 7. DYNAMIC URL ROUTING & REQUEST RESOLVER
+ * Resolves /services/<slug>/, /login/, /help/, and /contact/ seamlessly without requiring manual permalink flush.
+ */
+add_filter('query_vars', function($vars) {
+    $vars[] = 'gig_slug';
+    return $vars;
+});
+
+add_action('parse_request', function($wp) {
+    if (!isset($wp->request)) {
+        return;
+    }
+
+    $request = trim($wp->request, '/');
+
+    // 1. Single Gig URL: /services/<slug>/
+    if (preg_match('#^services/([^/]+)$#i', $request, $matches)) {
+        $candidate = sanitize_title($matches[1]);
+        if (!in_array($candidate, array('page', 'feed', 'embed', 'category', 'author'), true)) {
+            $wp->query_vars['pagename'] = 'services';
+            $wp->query_vars['gig_slug'] = $candidate;
+        }
+    }
+
+    // 2. Login URL Fallback: map /login to page-login if login page doesn't exist in DB
+    if ($request === 'login') {
+        if (!get_page_by_path('login') && get_page_by_path('page-login')) {
+            $wp->query_vars['pagename'] = 'page-login';
+        }
+    }
+
+    // 3. Dedicated Help & Contact Routes
+    if ($request === 'help' && !get_page_by_path('help')) {
+        $wp->query_vars['pagename'] = 'help';
+    }
+    if ($request === 'contact' && !get_page_by_path('contact')) {
+        $wp->query_vars['pagename'] = 'contact';
+    }
+});
+
+add_filter('template_include', function($template) {
+    // If request was for /help and no post exists in DB, render page-help.php
+    $request_uri = trim(parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH), '/');
+    if ($request_uri === 'help') {
+        $help_file = get_template_directory() . '/page-help.php';
+        if (file_exists($help_file)) {
+            return $help_file;
+        }
+    }
+    if ($request_uri === 'contact') {
+        $contact_file = get_template_directory() . '/page-contact.php';
+        if (file_exists($contact_file)) {
+            return $contact_file;
+        }
+    }
+    return $template;
+});
+
+
 
 

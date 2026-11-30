@@ -157,7 +157,7 @@
                 <span>Logout</span>
             </a>
         <?php else: ?>
-            <a href="<?php echo home_url('/login/'); ?>" class="nymia-nav-item">
+            <a href="<?php echo esc_url(function_exists('nymia_get_login_url') ? nymia_get_login_url() : home_url('/login/')); ?>" class="nymia-nav-item">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path>
                     <polyline points="10,17 15,12 10,7"></polyline>

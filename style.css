@@ -4,7 +4,7 @@ Theme URI: https://nymia.io
 Author: Nymia Team
 Author URI: https://nymia.io
 Description: A modern WordPress theme for digital services, gigs, and creative marketplace with dashboard functionality
-Version: 4.2.5
+Version: 4.3.1
 Requires at least: 6.0
 Tested up to: 6.7
 Requires PHP: 7.4
@@ -60,10 +60,39 @@ body {
     background-color: var(--background);
     color: var(--foreground);
     font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-size: 14px;
     line-height: 1.6;
     overflow-x: hidden;
     width: 100%;
     max-width: 100%;
+}
+
+p, li, label, input, select, textarea {
+    font-size: 14px;
+}
+
+/* Touch targets: minimum 44x44px for buttons & interactive controls */
+button,
+.nymia-btn-gradient,
+.nymia-nav-item,
+.nymia-profile-btn,
+.nymia-notification-btn,
+.nymia-slider-arrow,
+.nymia-social-icon,
+.nymia-mobile-menu-toggle-header,
+.nymia-header-search-toggle-btn {
+    min-height: 44px;
+    box-sizing: border-box;
+}
+
+/* Minimum badge and microcopy font size: at least 12px */
+.nymia-gig-vertical-badge,
+.nymia-gig-orders-badge,
+.nymia-specialist-level,
+.nymia-live-badge,
+.nymia-live-viewers,
+small {
+    font-size: 12px !important;
 }
 
 /* Layout */
@@ -93,32 +122,33 @@ body {
     margin-left: 256px;
     min-height: 100vh;
     overflow-x: hidden;
-    width: 100%;
-    max-width: 100%;
+    width: calc(100% - 256px);
+    max-width: calc(100% - 256px);
+    box-sizing: border-box;
+    min-width: 0;
+}
+
+/* Full width for subscribers & no-sidebar templates */
+.subscriber .nymia-main,
+.no-sidebar .nymia-main,
+.nymia-main-fullwidth {
+    margin-left: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+}
+
+/* Footer offset for fixed sidebar on desktop */
+.nymia-footer {
+    margin-left: 256px;
+    width: calc(100% - 256px);
     box-sizing: border-box;
 }
 
-/* Full width for subscribers (no sidebar) */
-.subscriber .nymia-main {
-    margin-left: 0;
-    width: 100%;
-}
-
-/* Full width footer for subscribers */
-.subscriber .nymia-footer {
-    margin-left: 0;
-    width: 100%;
-}
-
-/* Full width footer for non-logged-in users (no sidebar) */
+/* Full width footer for subscriber & fullwidth layouts */
+.subscriber .nymia-footer,
+.no-sidebar .nymia-footer,
 .nymia-main-fullwidth ~ .nymia-footer,
-body:not(.logged-in) .nymia-footer {
-    margin-left: 0 !important;
-    width: 100% !important;
-}
-
-/* Full width for non-logged-in users (no sidebar) */
-.nymia-main-fullwidth {
+body.page-template-page-login .nymia-footer {
     margin-left: 0 !important;
     width: 100% !important;
 }
@@ -319,22 +349,66 @@ body:not(.logged-in) .nymia-footer {
 
 /* Header Styles */
 .nymia-header {
-    height: 100px;
+    height: 80px;
     border-bottom: 1px solid var(--border);
     background-color: #161616;
     position: sticky;
     top: 0;
-    z-index: 10;
-    padding: 0 40px;
+    z-index: 100;
+    padding: 0 32px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 40px;
+    gap: 24px;
+    box-sizing: border-box;
 }
 
-/* Page Title */
+/* Header Controls for Mobile / Tablet */
+.nymia-mobile-menu-toggle-header {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: none;
+    color: #fff;
+    cursor: pointer;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 8px;
+    border-radius: 8px;
+    transition: background-color 0.2s ease;
+}
+
+.nymia-mobile-menu-toggle-header:hover {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.nymia-header-mobile-brand {
+    display: none;
+}
+
+.nymia-header-search-toggle-btn {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: none;
+    color: #fff;
+    cursor: pointer;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 8px;
+    border-radius: 8px;
+    transition: background-color 0.2s ease;
+}
+
+.nymia-header-search-toggle-btn:hover {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+/* Page Title (Non-heading style) */
 .nymia-page-title {
-    font-size: 2.5rem;
+    font-size: 1.75rem;
     font-weight: 700;
     color: var(--foreground);
     margin: 0;
@@ -702,11 +776,18 @@ body:not(.logged-in) .nymia-footer {
 .nymia-content-wrapper {
     display: flex;
     min-height: calc(100vh - 80px);
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
 }
 
 .nymia-content {
     flex: 1;
+    min-width: 0;
+    max-width: 100%;
     padding: 32px;
+    box-sizing: border-box;
 }
 
 .nymia-filters {
@@ -2943,9 +3024,11 @@ a.nymia-content-card:hover {
         font-size: 1.25rem;
     }
 
-    /* Main content area */
+    /* Main content area on tablet/mobile when sidebar is offscreen */
     .nymia-main {
-        margin-left: 240px;
+        margin-left: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
     }
 
     /* Container adjustments */
@@ -2957,18 +3040,62 @@ a.nymia-content-card:hover {
 /* Tablet and Mobile Menu Styles */
 @media (max-width: 1024px) {
 
-    /* Mobile Menu Toggle - Show on tablet and mobile */
-    .nymia-mobile-menu-toggle {
-        display: flex;
+    /* Header Mobile Controls */
+    .nymia-mobile-menu-toggle-header {
+        display: inline-flex !important;
+    }
+
+    .nymia-header-mobile-brand {
+        display: inline-flex !important;
         align-items: center;
-        justify-content: center;
-        position: fixed;
-        bottom: 24px;
-        left: 24px;
-        right: auto;
-        top: auto;
-        transform: none;
-        z-index: 9998;
+        margin-left: 8px;
+        margin-right: auto;
+    }
+
+    .nymia-desktop-title {
+        display: none !important;
+    }
+
+    .nymia-header-search-toggle-btn {
+        display: inline-flex !important;
+    }
+
+    .nymia-header-search-wrapper {
+        display: none;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        width: 100%;
+        max-width: 100%;
+        background: #18181c;
+        padding: 12px 20px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        z-index: 999;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+    }
+
+    .nymia-header-search-wrapper.active-mobile-search {
+        display: flex !important;
+    }
+
+    .nymia-header {
+        position: sticky;
+        top: 0;
+        z-index: 1000;
+        padding: 10px 16px;
+        gap: 12px;
+        height: auto;
+        min-height: 64px;
+    }
+
+    .nymia-content {
+        padding: 20px 16px 80px 16px;
+    }
+
+    /* Hide floating bottom-left menu button to avoid blocking content */
+    .nymia-mobile-menu-toggle {
+        display: none !important;
     }
 
     /* Sidebar - Tablet and Mobile */
@@ -12318,13 +12445,16 @@ body:not(.logged-in) .nymia-ebook-sidebar,
     padding: 0;
     clear: both;
     margin-left: 256px;
-    /* Offset for left sidebar */
+    /* Offset for left sidebar on desktop */
     width: calc(100% - 256px);
-    /* Full width minus sidebar */
+    box-sizing: border-box;
 }
 
-/* Full width footer when no sidebar (non-logged-in users) */
-body:not(.logged-in) .nymia-footer {
+/* Full width footer only when sidebar is actually hidden or absent */
+.subscriber .nymia-footer,
+.no-sidebar .nymia-footer,
+.nymia-main-fullwidth ~ .nymia-footer,
+body.page-template-page-login .nymia-footer {
     margin-left: 0 !important;
     width: 100% !important;
 }

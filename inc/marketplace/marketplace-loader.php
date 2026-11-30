@@ -254,7 +254,7 @@ class Nymia_Marketplace_Loader {
             <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap:16px; margin:20px 0;">
                 <div style="background:#fff; border:1px solid #ccd0d4; padding:20px; border-radius:8px; box-shadow:0 1px 3px rgba(0,0,0,0.05);">
                     <h3 style="margin-top:0; color:#555;"><?php esc_html_e('Core Database Schema', 'nymia'); ?></h3>
-                    <p style="font-size:26px; font-weight:700; color:#2271b1; margin:0 0 6px 0;">14 Relational Tables</p>
+                    <p style="font-size:26px; font-weight:700; color:#2271b1; margin:0 0 6px 0;">12 Relational Tables</p>
                     <span style="display:inline-block; background:#e7f5ea; color:#1e7e34; padding:3px 8px; border-radius:4px; font-size:12px; font-weight:600;">ACTIVE (SQLite/MySQL)</span>
                 </div>
                 <div style="background:#fff; border:1px solid #ccd0d4; padding:20px; border-radius:8px; box-shadow:0 1px 3px rgba(0,0,0,0.05);">
@@ -379,7 +379,7 @@ class Nymia_Marketplace_Loader {
                             </td>
                         </tr>
                     <?php endforeach; else: ?>
-                        <tr><td colspan="11"><?php esc_html_e('No service gigs found.', 'nymia'); ?></td></tr>
+                        <tr><td colspan="9"><?php esc_html_e('No service gigs found.', 'nymia'); ?></td></tr>
                     <?php endif; ?>
                 </tbody>
             </table>

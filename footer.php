@@ -62,26 +62,34 @@ if (is_page('messages') || is_page_template('page-messages.php') || (isset($_SER
                 </div>
                 
                 <div class="nymia-footer-nav-column">
-                    <h3 class="nymia-footer-column-title">Categories</h3>
+                    <h3 class="nymia-footer-column-title"><?php esc_html_e('Categories', 'nymia'); ?></h3>
+                    <?php if (has_nav_menu('footer-categories')): ?>
+                        <?php wp_nav_menu(array('theme_location' => 'footer-categories', 'container' => false, 'menu_class' => 'nymia-footer-links')); ?>
+                    <?php else: ?>
                     <ul class="nymia-footer-links">
-                        <li><a href="<?php echo home_url('/services/'); ?>">Web Development</a></li>
-                        <li><a href="<?php echo home_url('/services/'); ?>">WordPress & CMS</a></li>
-                        <li><a href="<?php echo home_url('/services/'); ?>">Speed Optimization</a></li>
-                        <li><a href="<?php echo home_url('/services/'); ?>">UI/UX & Branding</a></li>
-                        <li><a href="<?php echo home_url('/services/'); ?>">Digital Marketing</a></li>
-                        <li><a href="<?php echo home_url('/ebook/'); ?>">E-Books & Guides</a></li>
+                        <li><a href="<?php echo esc_url(add_query_arg('category', 'website-development', home_url('/services/'))); ?>"><?php esc_html_e('Web Development', 'nymia'); ?></a></li>
+                        <li><a href="<?php echo esc_url(add_query_arg('category', 'wordpress', home_url('/services/'))); ?>"><?php esc_html_e('WordPress & CMS', 'nymia'); ?></a></li>
+                        <li><a href="<?php echo esc_url(add_query_arg('category', 'speed-optimization', home_url('/services/'))); ?>"><?php esc_html_e('Speed Optimization', 'nymia'); ?></a></li>
+                        <li><a href="<?php echo esc_url(add_query_arg('category', 'ui-ux-design', home_url('/services/'))); ?>"><?php esc_html_e('UI/UX & Branding', 'nymia'); ?></a></li>
+                        <li><a href="<?php echo esc_url(add_query_arg('category', 'shopify', home_url('/services/'))); ?>"><?php esc_html_e('Shopify & eCommerce', 'nymia'); ?></a></li>
+                        <li><a href="<?php echo esc_url(home_url('/ebook/')); ?>"><?php esc_html_e('E-Books & Guides', 'nymia'); ?></a></li>
                     </ul>
+                    <?php endif; ?>
                 </div>
                 
                 <div class="nymia-footer-nav-column">
                     <h3 class="nymia-footer-column-title"><?php esc_html_e('Support', 'nymia'); ?></h3>
+                    <?php if (has_nav_menu('footer-support')): ?>
+                        <?php wp_nav_menu(array('theme_location' => 'footer-support', 'container' => false, 'menu_class' => 'nymia-footer-links')); ?>
+                    <?php else: ?>
                     <ul class="nymia-footer-links">
-                        <li><a href="<?php echo esc_url(home_url('/policies/#faq')); ?>"><?php esc_html_e('Help Center', 'nymia'); ?></a></li>
-                        <li><a href="<?php echo esc_url(home_url('/policies/#contact')); ?>"><?php esc_html_e('Contact Us', 'nymia'); ?></a></li>
-                        <li><a href="<?php echo esc_url(home_url('/policies/#faq')); ?>"><?php esc_html_e('FAQ', 'nymia'); ?></a></li>
+                        <li><a href="<?php echo esc_url(home_url('/help/')); ?>"><?php esc_html_e('Help Center', 'nymia'); ?></a></li>
+                        <li><a href="<?php echo esc_url(home_url('/contact/')); ?>"><?php esc_html_e('Contact Us', 'nymia'); ?></a></li>
+                        <li><a href="<?php echo esc_url(home_url('/help/#faq')); ?>"><?php esc_html_e('FAQ', 'nymia'); ?></a></li>
                         <li><a href="<?php echo esc_url(home_url('/policies/#community')); ?>"><?php esc_html_e('Community Guidelines', 'nymia'); ?></a></li>
-                        <li><a href="<?php echo esc_url(home_url('/policies/#contact')); ?>"><?php esc_html_e('Report Issue', 'nymia'); ?></a></li>
+                        <li><a href="<?php echo esc_url(home_url('/contact/?topic=issue')); ?>"><?php esc_html_e('Report Issue', 'nymia'); ?></a></li>
                     </ul>
+                    <?php endif; ?>
                 </div>
                 
                 <div class="nymia-footer-nav-column">
@@ -99,35 +107,52 @@ if (is_page('messages') || is_page_template('page-messages.php') || (isset($_SER
         
         <!-- Copyright and Social Icons -->
         <div class="nymia-footer-bottom">
-            <p class="nymia-footer-copyright">&copy; <?php echo date('Y'); ?> <?php esc_html_e('Aanur. All rights reserved.', 'nymia'); ?></p>
+            <p class="nymia-footer-copyright">&copy; <?php echo date('Y'); ?> <?php echo esc_html(get_bloginfo('name') ?: 'Aanur'); ?>. <?php esc_html_e('All rights reserved.', 'nymia'); ?></p>
+            <?php
+            $social_twitter  = get_theme_mod('aanur_social_twitter');
+            $social_linkedin = get_theme_mod('aanur_social_linkedin');
+            $social_facebook = get_theme_mod('aanur_social_facebook');
+            $social_github   = get_theme_mod('aanur_social_github');
+            $social_dribbble = get_theme_mod('aanur_social_dribbble');
+            ?>
             <div class="nymia-footer-social-icons">
-                <a href="https://twitter.com/aanur" target="_blank" rel="noopener noreferrer" class="nymia-social-icon" aria-label="Twitter">
+                <?php if (!empty($social_twitter)): ?>
+                <a href="<?php echo esc_url($social_twitter); ?>" target="_blank" rel="noopener noreferrer" class="nymia-social-icon" aria-label="Twitter">
                     <svg viewBox="0 0 24 24" fill="currentColor">
                         <path d="M23 3a10.9 10.9 0 01-3.14 1.53 4.48 4.48 0 00-7.86 3v1A10.66 10.66 0 013 4s-4 9 5 13a11.64 11.64 0 01-7 2c9 5 20 0 20-11.5a4.5 4.5 0 00-.08-.83A7.72 7.72 0 0023 3z"/>
                     </svg>
                 </a>
-                <a href="https://linkedin.com/company/aanur" target="_blank" rel="noopener noreferrer" class="nymia-social-icon" aria-label="LinkedIn">
+                <?php endif; ?>
+                <?php if (!empty($social_linkedin)): ?>
+                <a href="<?php echo esc_url($social_linkedin); ?>" target="_blank" rel="noopener noreferrer" class="nymia-social-icon" aria-label="LinkedIn">
                     <svg viewBox="0 0 24 24" fill="currentColor">
                         <path d="M16 8a6 6 0 016 6v7h-4v-7a2 2 0 00-2-2 2 2 0 00-2 2v7h-4v-7a6 6 0 016-6zM2 9h4v12H2z"/>
                         <circle cx="4" cy="4" r="2"/>
                     </svg>
                 </a>
-                <a href="https://facebook.com/aanur" target="_blank" rel="noopener noreferrer" class="nymia-social-icon" aria-label="Facebook">
+                <?php endif; ?>
+                <?php if (!empty($social_facebook)): ?>
+                <a href="<?php echo esc_url($social_facebook); ?>" target="_blank" rel="noopener noreferrer" class="nymia-social-icon" aria-label="Facebook">
                     <svg viewBox="0 0 24 24" fill="currentColor">
                         <path d="M18 2h-3a5 5 0 00-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 011-1h3z"/>
                     </svg>
                 </a>
-                <a href="https://github.com/aanur" target="_blank" rel="noopener noreferrer" class="nymia-social-icon" aria-label="GitHub">
+                <?php endif; ?>
+                <?php if (!empty($social_github)): ?>
+                <a href="<?php echo esc_url($social_github); ?>" target="_blank" rel="noopener noreferrer" class="nymia-social-icon" aria-label="GitHub">
                     <svg viewBox="0 0 24 24" fill="currentColor">
                         <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 00-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0020 4.77 5.07 5.07 0 0019.91 1S18.73.65 16 2.48a13.38 13.38 0 00-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 005 4.77a5.44 5.44 0 00-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 009 18.13V22"/>
                     </svg>
                 </a>
-                <a href="https://dribbble.com/aanur" target="_blank" rel="noopener noreferrer" class="nymia-social-icon" aria-label="Dribbble">
+                <?php endif; ?>
+                <?php if (!empty($social_dribbble)): ?>
+                <a href="<?php echo esc_url($social_dribbble); ?>" target="_blank" rel="noopener noreferrer" class="nymia-social-icon" aria-label="Dribbble">
                     <svg viewBox="0 0 24 24" fill="currentColor">
                         <path d="M12 2C6.477 2 2 6.477 2 12s4.477 10 10 10 10-4.477 10-10S17.523 2 12 2zm0 18c-4.418 0-8-3.582-8-8s3.582-8 8-8 8 3.582 8 8-3.582 8-8 8z"/>
                         <path d="M12 6c-3.314 0-6 2.686-6 6s2.686 6 6 6 6-2.686 6-6-2.686-6-6-6zm0 10c-2.209 0-4-1.791-4-4s1.791-4 4-4 4 1.791 4 4-1.791 4-4 4z"/>
                     </svg>
                 </a>
+                <?php endif; ?>
             </div>
         </div>
     </div>

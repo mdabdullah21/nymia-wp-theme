@@ -594,20 +594,12 @@ function nymia_review_importer_page() {
                             const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
                             const d = imgData.data;
 
-                            // Grayscale luminance conversion & dynamic contrast stretching
+                            // Grayscale luminance conversion with gentle contrast enhancement
+                            const factor = 1.25; // 25% contrast boost
                             for (let i = 0; i < d.length; i += 4) {
                                 const gray = 0.299 * d[i] + 0.587 * d[i+1] + 0.114 * d[i+2];
-
-                                // Clean text: push bright backgrounds to pure 255 (white)
-                                // and darken gray/colored text to crisp black so Tesseract easily segments characters
-                                let val;
-                                if (gray > 195) {
-                                    val = 255;
-                                } else if (gray < 140) {
-                                    val = Math.max(0, Math.round(gray * 0.65));
-                                } else {
-                                    val = Math.round((gray - 140) * (255 / 55));
-                                }
+                                let val = Math.round(((gray / 255 - 0.5) * factor + 0.5) * 255);
+                                val = Math.max(0, Math.min(255, val));
 
                                 d[i]   = val;
                                 d[i+1] = val;
@@ -785,15 +777,15 @@ function nymia_review_importer_page() {
 
                 // Skip notification header lines:
                 // e.g. "showtimegaming1 gave you a 5-star review Feb 26, 2026"
-                if (lower.includes('gave you a') && (lower.includes('review') || lower.includes('star'))) continue;
+                if (lower.includes('gave you a') || lower.includes('gave you') || lower.includes('sarrevaw')) continue;
 
                 // Skip section titles:
                 // e.g. "SHOWTIMEGAMING1'S REVIEW"
-                if (lower.includes("'s review") || lower.endsWith("'s review") || lower === 'review') continue;
+                if (lower.includes("'s review") || lower.includes("’s review") || /['’]s\s*review/i.test(lower) || lower.endsWith('review') || lower === 'review') continue;
 
                 // Skip message subheadings:
                 // e.g. "showtimegaming1's message ★★★★★ 5"
-                if (lower.includes("'s message") || lower.includes("buyer's message") || lower.includes("client's message")) continue;
+                if (lower.includes("'s message") || lower.includes("’s message") || /['’]s\s*message/i.test(lower) || lower.includes("buyer's message") || lower.includes("client's message")) continue;
 
                 // Skip standalone rating lines / stars / avatar letters:
                 // e.g. "★★★★★", "5.0", "[S]", "5]", "S"
@@ -805,12 +797,17 @@ function nymia_review_importer_page() {
                 if (lower.includes('order details') || lower.includes('seller response') || lower.includes("seller's response")) continue;
                 if (lower.includes('response from seller') || lower.includes('view more') || lower.includes('see more') || lower.includes('show more')) continue;
 
-                // Clean leading avatar artifacts (e.g. "5] | ", "S] | ", "| ", "5 | ")
+                // Clean leading avatar artifacts (e.g. "5] | ", "S] | ", "| ", "5 | ", "S ")
                 let cleaned = trimmed
                     .replace(/^[0-9a-zA-Z\[\]\(\)\|\:\-—\s]{1,4}\s*\|\s*/g, 'I ')
                     .replace(/^\|\s*/g, 'I ')
                     .replace(/^[0-9a-zA-Z\[\]\(\)\:\-—]\s+(?=[A-Z])/g, '')
+                    .replace(/^[sS5]\s+(?=had\b|have\b|worked\b|was\b|needed\b)/i, 'I ')
                     .trim();
+
+                if (/^had\s+a\s+great\b/i.test(cleaned)) {
+                    cleaned = 'I ' + cleaned;
+                }
 
                 // Clean common OCR character mistakes:
                 cleaned = cleaned

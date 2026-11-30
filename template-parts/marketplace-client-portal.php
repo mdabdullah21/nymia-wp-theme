@@ -23,7 +23,7 @@ if (!$client_id) {
             <div class="nymia-empty-icon"><span class="dashicons dashicons-lock" style="font-size:48px;"></span></div>
             <h2 class="nymia-empty-title"><?php esc_html_e('Client Authentication Required', 'nymia'); ?></h2>
             <p class="nymia-empty-desc"><?php esc_html_e('Please sign in to access your order tracker, milestone deliverables, and client portal.', 'nymia'); ?></p>
-            <a href="<?php echo esc_url(home_url('/login')); ?>" class="nymia-btn nymia-btn-primary"><?php esc_html_e('Sign In', 'nymia'); ?></a>
+            <a href="<?php echo esc_url(function_exists('nymia_get_login_url') ? nymia_get_login_url() : home_url('/login/')); ?>" class="nymia-btn nymia-btn-primary"><?php esc_html_e('Sign In', 'nymia'); ?></a>
         </div>
     </div>
     <?php
@@ -417,7 +417,7 @@ $selected_order_id = absint($_GET['order_id'] ?? ($active_orders[0]['ID'] ?? 0))
                     </div>
                     <div style="display:flex; justify-content:space-between; margin-bottom:8px; font-size:14px;">
                         <span><?php esc_html_e('Escrow Status:', 'nymia'); ?></span>
-                        <span style="color:#10b981; font-weight:600;"><?php esc_html_e('Protected by Nymia Escrow', 'nymia'); ?></span>
+                        <span style="color:#10b981; font-weight:600;"><?php printf(esc_html__('Protected by %s Escrow', 'nymia'), esc_html(get_bloginfo('name') ?: 'Aanur')); ?></span>
                     </div>
                     <div style="display:flex; justify-content:space-between; margin-bottom:8px; font-size:14px;">
                         <span><?php esc_html_e('Revisions Left:', 'nymia'); ?></span>
@@ -427,7 +427,7 @@ $selected_order_id = absint($_GET['order_id'] ?? ($active_orders[0]['ID'] ?? 0))
                     <!-- Safety Reminder Notice -->
                     <div style="margin-top:20px; padding:12px; background:#fef2f2; border:1px solid #fecaca; border-radius:6px; font-size:12px; color:#991b1b; line-height:1.4;">
                         <strong><?php esc_html_e('Anti-Fraud Protection:', 'nymia'); ?></strong>
-                        <?php esc_html_e('Always keep payments, requirements, and messages inside Nymia to preserve your pre-funded escrow guarantee.', 'nymia'); ?>
+                        <?php printf(esc_html__('Always keep payments, requirements, and messages inside %s to preserve your pre-funded escrow guarantee.', 'nymia'), esc_html(get_bloginfo('name') ?: 'Aanur')); ?>
                     </div>
                 </div>
             </div>

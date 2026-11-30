@@ -17,12 +17,11 @@ Use this guide whenever inspecting, maintaining, extending, or debugging any par
 * **Environment:** WordPress 6.0+ | PHP 7.4 to 8.4+ | MySQL / MariaDB / SQLite PDO
 * **Architecture Pattern:** Custom Database Tables (via `dbDelta()` in `inc/marketplace/class-marketplace-schema.php`) instead of overloading `wp_posts` / `wp_postmeta` for high-velocity marketplace transactions.
 * **Bootstrapper:** Loaded automatically in `functions.php` via `inc/marketplace/marketplace-loader.php` on `after_setup_theme`.
-* **RBAC & Isolation:** Multi-tier role isolation (`Nymia_Marketplace_RBAC`):
-  1. `administrator` / `super_admin` (Super Admin): Full access to audit logs, dispute overrides, lead distribution, and marketplace configuration.
-  2. Sales Reps (`global_sales_rep`, `country_sales_rep`, `regional_sales_rep`): Restricted access to assigned leads, assigned chats, pending/cleared commissions, custom offers, and territory-scoped views.
+* **RBAC & Isolation:** Strict three-role isolation:
+  1. `administrator` (Super Admin): Full access to audit logs, dispute overrides, lead distribution, and marketplace configuration.
+  2. `sales_rep` (Sales Representative): Restricted access to assigned leads, assigned chats, pending/cleared commissions, and individual gigs.
   3. `client` (Buyer): Frontend client portal, order intake form, payment checkout, delivery review, disputes, and download invoices.
-  4. `subscriber`: Marketing lead / prospect cohort (upgraded to `client` upon order).
-* **Security Guard:** Non-administrators (sales reps, `client`, `subscriber`) are strictly barred from viewing `/wp-admin/` or seeing the WordPress Admin Bar. They are redirected to `/rep-dashboard/` or `/client-portal/` via `functions.php` and `Nymia_Marketplace_RBAC::enforce_admin_least_privilege()`.
+* **Security Guard:** Non-administrators (`sales_rep`, `client`, `subscriber`) are strictly barred from viewing `/wp-admin/` or seeing the WordPress Admin Bar. They are redirected to `/rep-dashboard` or `/client-portal`.
 
 ---
 
@@ -31,9 +30,10 @@ Use this guide whenever inspecting, maintaining, extending, or debugging any par
 ```text
 nymia-wp-theme/
 ├── style.css                          # Theme metadata (Version: 4.2.4), CSS variables & design system
-├── functions.php                      # Theme setup, NYMIA_THEME_VERSION, menus, admin-bar security, curated top sellers
+├── functions.php                      # Theme setup, menus, admin-bar security, curated top sellers
+├── build_zip.py                       # Packaging script ensuring valid WordPress zip structure
 ├── assets/
-│   ├── css/                           # Core & dashboard styles (marketplace-dashboards.css)
+│   ├── css/                           # Core styles
 │   └── js/
 │       ├── nymia-reviews-embed.js     # Universal Cross-Origin Reviews Embed Widget (pure JS + scoped CSS)
 │       ├── marketplace-chat.js        # Real-time WebSocket/polling chat workspace script
@@ -42,23 +42,18 @@ nymia-wp-theme/
 │   └── review-importer.php            # Fiverr review screenshot importer, OCR parser, shortlist & embed generator
 ├── inc/
 │   └── marketplace/
-│       ├── marketplace-loader.php            # Master subsystem loader & Admin Hub UI
-│       ├── class-marketplace-schema.php      # 14 custom DB tables DDL & auto-migration (DB_VERSION 1.3.0)
-│       ├── class-marketplace-rbac.php        # Multi-tier RBAC, territory scope & user meta guards
-│       ├── class-marketplace-settings.php    # External services & environment config
-│       ├── class-marketplace-order-lifecycle.php # States: awaiting_requirements -> in_progress -> delivered -> completed + 72h hourly cron
-│       ├── class-marketplace-commission-engine.php # Rep wallet ledger (Pending -> Cleared -> Paid) & daily cron
-│       ├── class-marketplace-gigs.php        # Service catalog & 3-tier pricing management
-│       ├── class-marketplace-intake.php      # Country sales rep client intake engine
-│       ├── class-marketplace-escrow.php      # Pre-funded escrow & sequential milestones
+│       ├── marketplace-loader.php     # Master subsystem loader & dependency bootstrapper
+│       ├── class-marketplace-schema.php      # Custom DB tables DDL & auto-migration (DB_VERSION 1.3.0)
+│       ├── class-marketplace-rbac.php        # Role-based access control and user meta guards
+│       ├── class-marketplace-order-lifecycle.php # States: awaiting_requirements -> in_progress -> delivered -> completed
+│       ├── class-marketplace-escrow.php      # Escrow holding, 72h auto-release cron, commission ledger
 │       ├── class-marketplace-chat.php        # Chat engine, sent/delivered/seen read receipts, reconnection
 │       ├── class-marketplace-reviews.php     # 10-day reviews, REST API (/nymia/v1/reviews), shortlist toggle
 │       ├── class-marketplace-disputes.php    # Dispute engine, partial refund calculation, commission voiding
-│       ├── class-marketplace-leads-importer.php # B2B Lead pipeline, CSV importer (1,000+ leads), bulk actions
-│       ├── class-marketplace-email-campaigns.php # Segmented email marketing & deliverability tracker
+│       ├── class-marketplace-leads-importer.php # B2B Lead pipeline, CSV importer, bulk actions
 │       ├── class-marketplace-invoice.php     # Itemized PDF invoice generator
 │       ├── class-marketplace-audit.php       # System audit log tracker
-│       └── class-marketplace-payments.php    # Stripe, PayPal, Escrow, and Bangladesh payment gateway stubs
+│       └── class-marketplace-payments.php    # Stripe, Escrow, and Bangladesh payment gateway stubs
 └── template-parts/
     ├── embed-reviews.php              # Standalone iFrame embed template (?nymia_embed=reviews)
     ├── reviews-carousel.php           # Homepage client reviews carousel with proof lightbox
@@ -97,11 +92,16 @@ Orders are tracked via standard WooCommerce / custom orders paired with strict l
   * `cancelled`: Refunded partially or fully.
 * `_nymia_deadline_timestamp`: Unix timestamp of target delivery.
 
-### 3.3. `wp_marketplace_escrow_milestones` & `wp_marketplace_rep_wallets`
-Guarantees client funds via sequential milestones and manages sales rep commissions.
-* `wp_marketplace_escrow_milestones`: Holds order/milestone funds (`held`, `released`, `refunded`, `partially_refunded`).
-* `wp_marketplace_rep_wallets`: Tracks rep commissions (`wc_order_id`, `rep_id`, `order_total`, `commission_percentage`, `commission_amount`, `payout_status`: `pending` -> `cleared` -> `paid`).
-* **Cron Auto-Release:** `nymia_marketplace_hourly_cron` (in `class-marketplace-order-lifecycle.php`) runs hourly. If an order remains in `delivered` status for > 72 hours without dispute or active revision request, it automatically transitions the order to `completed` and triggers escrow/commission release. `nymia_marketplace_daily_cron` (in `class-marketplace-commission-engine.php`) handles daily commission processing.
+### 3.3. `wp_marketplace_escrow`
+Guarantees client funds and manages sales rep commissions.
+* `id` (bigint): Primary Key
+* `order_id` (bigint): Linked order
+* `total_amount` (decimal 10,2): Gross order amount held
+* `rep_id` (bigint): Assigned Sales Rep
+* `rep_commission_amount` (decimal 10,2): Rep's cut
+* `commission_status`: `pending` -> `cleared` -> `paid` (or `voided` / `refunded`)
+* `status`: `held`, `released`, `refunded`, `partially_refunded`
+* **Cron Auto-Release:** `nymia_marketplace_escrow_auto_release` event runs hourly. If an order remains in `delivered` status for > 72 hours without dispute or active revision request, it automatically transitions order to `completed`, releases escrow funds, and moves commission from `pending` to `cleared`.
 
 ### 3.4. `wp_marketplace_reviews` & `wp_nymia_reviews`
 Anti-bias qualitative reviews with authentic screenshot proofs.
@@ -119,17 +119,18 @@ Anti-bias qualitative reviews with authentic screenshot proofs.
 * `is_featured` (tinyint 1): `1` if shortlisted for Homepage Carousel & External REST API
 * `display_order` (int 11): Custom sorting index
 
-### 3.5. `wp_marketplace_chat_threads` & `wp_marketplace_chat_messages`
-Chat threads and messages with delivery state verification.
-* `wp_marketplace_chat_threads`: Order/client/rep conversation threads.
-* `wp_marketplace_chat_messages`: Individual messages (`thread_id`, `sender_id`, `message`, `attachment_url`, `status`: `sent`, `delivered`, `seen`, `created_at`).
+### 3.5. `wp_marketplace_chat`
+Chat messages with delivery state verification.
+* `id` (bigint): Primary Key
+* `order_id`, `sender_id`, `receiver_id`
+* `message` (text): Message content
+* `attachment_url` (text): File attachment
+* `status`: `sent` (single tick), `delivered` (double grey ticks), `seen` (double blue/green ticks)
+* `created_at` (datetime)
 
-### 3.6. Additional Marketplace Tables (14 Total in Schema)
-* `wp_marketplace_custom_offers`: Custom offers generated in chat by sales reps.
-* `wp_marketplace_intake_leads`: B2B client intake & manual order leads (`lead_status`: `new`, etc., assigned rep, budget, `wc_order_id`).
-* `wp_marketplace_disputes`: Resolution Center dispute cases.
-* `wp_marketplace_audit_logs` & `wp_nymia_audit_logs`: Immutable audit trails for lead reassignment, escrow release, commission changes, and dispute settlements.
-* `wp_marketplace_campaigns` & `wp_marketplace_email_logs`: Segmented email marketing campaigns and deliverability logs.
+### 3.6. `wp_marketplace_leads` & `wp_marketplace_audit`
+* `wp_marketplace_leads`: B2B leads with statuses `new`, `contacted`, `negotiating`, `converted`, `lost`, with assigned sales rep.
+* `wp_marketplace_audit`: Immutable audit trail for lead reassignment, escrow release, commission changes, and dispute settlements.
 
 ---
 
@@ -230,36 +231,16 @@ Allows the user to syndicate their authentic client reviews onto **any external 
 
 ---
 
-## 7. Packaging, Versioning & GitHub Auto-Sync
+## 7. Packaging & Theme Versioning Rules
 
-* **GitHub Repository:** `https://github.com/mdabdullah21/nymia-wp-theme`
-* **Auto-Sync Tool:** `sync-github.py` (located in theme root).
-
-### 7.1. Automated Version Bump & GitHub Push
-Whenever modifying theme code, functions, or assets, execute the auto-sync script:
-```bash
-python sync-github.py "Summary of changes made"
-```
-This automatically:
-1. Increments the patch version in both `style.css` (`Version: 4.2.x`) and `functions.php` (`NYMIA_THEME_VERSION`).
-2. Stages all changes (`git add -A`).
-3. Creates a structured commit: `v4.2.x: Summary of changes made`.
-4. Creates a Git version tag: `v4.2.x`.
-5. Pushes directly to GitHub: `git push origin main --tags`.
-
-Options:
-* `--bump minor` or `--bump major`: Bump minor/major version instead of patch.
-* `--bump none`: Commit & push without incrementing version.
-* `--set-version 4.3.0`: Manually specify the version.
-* `--no-push`: Stage, bump, and commit locally without pushing to GitHub.
-
-### 7.2. Packaging Rules
-When packaging for manual upload:
-1. Ensure the root folder inside the zip is `nymia-wp-theme/` containing `style.css` and template files.
-2. Exclude development/documentation `.md` files (e.g., `SKILL.md`, `THEME-ANALYSIS.md`, `FUNCTION-ISSUES-REPORT.md`).
-3. Verification Command:
-   ```powershell
-   python -c "import zipfile; zf = zipfile.ZipFile(r'c:\Users\Forman\Studio\dashboard\wp-content\themes\nymia-wp-theme.zip'); print('style.css exists:', 'nymia-wp-theme/style.css' in zf.namelist())"
+Whenever modifying theme files:
+1. **Bump Version:** In `style.css` (line 7), increment `Version: 4.2.x`.
+2. **Build Tool:** Run `python build_zip.py` from the `wp-content/` directory.
+   * `build_zip.py` guarantees strict WordPress theme zip structure: the root folder inside the zip MUST be `nymia-wp-theme/` containing `style.css` and template files.
+   * Automatically packages both `nymia-wp-theme.zip` and the versioned archive (e.g. `nymia-wp-theme (23).zip`).
+3. **Verification Command:**
+   ```bash
+   python -c "import zipfile; zf = zipfile.ZipFile(r'c:\Users\Forman\Studio\nymia\wp-content\themes\nymia-wp-theme.zip'); print('style.css exists:', 'nymia-wp-theme/style.css' in zf.namelist())"
    ```
 
 ---

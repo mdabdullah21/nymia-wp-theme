@@ -45,13 +45,49 @@ $is_creator_role = current_user_can('edit_posts') || current_user_can('manage_op
 ?>
 
 <header class="nymia-header">
-    <!-- Page Title -->
+    <!-- Mobile Menu Toggle (Header button) -->
+    <button type="button" class="nymia-mobile-menu-toggle-header" id="nymiaMobileMenuToggleHeader" aria-label="<?php esc_attr_e('Toggle Menu', 'nymia'); ?>">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 24px; height: 24px;">
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+        </svg>
+    </button>
+
+    <!-- Mobile Site Logo (Shown when sidebar is hidden on tablet/mobile) -->
+    <div class="nymia-header-mobile-brand">
+        <a href="<?php echo esc_url(home_url('/')); ?>" title="<?php echo esc_attr(get_bloginfo('name', 'display')); ?>" style="display: flex; align-items: center;">
+            <?php
+            $custom_logo_id = get_theme_mod('custom_logo');
+            if ($custom_logo_id && function_exists('wp_get_attachment_image_src')) {
+                $logo_img = wp_get_attachment_image_src($custom_logo_id, 'full');
+                if ($logo_img) {
+                    echo '<img src="' . esc_url($logo_img[0]) . '" alt="' . esc_attr(get_bloginfo('name')) . '" style="max-height: 32px; width: auto;" />';
+                } else {
+                    echo '<img src="' . esc_url(get_template_directory_uri() . '/assets/images/nymia-logo.jpg') . '" alt="' . esc_attr(get_bloginfo('name')) . '" style="max-height: 32px; width: auto;" onerror="this.onerror=null; this.src=\'' . esc_url(get_template_directory_uri() . '/assets/images/dashboardLogo-Bt6G_8pS.png') . '\';" />';
+                }
+            } else {
+                echo '<img src="' . esc_url(get_template_directory_uri() . '/assets/images/nymia-logo.jpg') . '" alt="' . esc_attr(get_bloginfo('name')) . '" style="max-height: 32px; width: auto;" onerror="this.onerror=null; this.src=\'' . esc_url(get_template_directory_uri() . '/assets/images/dashboardLogo-Bt6G_8pS.png') . '\';" />';
+            }
+            ?>
+        </a>
+    </div>
+
+    <!-- Page Title (Desktop only, non-heading element for clean SEO hierarchy) -->
     <?php if ($show_page_title): ?>
-        <h2 class="nymia-page-title"><?php echo esc_html($page_title); ?></h2>
+        <div class="nymia-page-title nymia-desktop-title"><?php echo esc_html($page_title); ?></div>
     <?php endif; ?>
     
+    <!-- Mobile Search Toggle Button -->
+    <button type="button" class="nymia-header-search-toggle-btn" id="nymiaSearchToggleBtn" aria-label="<?php esc_attr_e('Open Search', 'nymia'); ?>">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 20px; height: 20px;">
+            <circle cx="11" cy="11" r="8"></circle>
+            <path d="m21 21-4.35-4.35"></path>
+        </svg>
+    </button>
+
     <!-- Search with Live Results -->
-    <div class="nymia-header-search-wrapper">
+    <div class="nymia-header-search-wrapper" id="nymiaHeaderSearchWrapper">
         <form role="search" method="get" class="nymia-header-search" action="<?php echo esc_url(home_url('/')); ?>">
             <label for="nymia-header-search" class="screen-reader-text"><?php esc_html_e('Search', 'nymia'); ?></label>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -125,9 +161,37 @@ $is_creator_role = current_user_can('edit_posts') || current_user_can('manage_op
             <?php endif; ?>
         <?php else: ?>
             <!-- Non-logged-in users see login button -->
-            <a href="<?php echo esc_url(home_url('/login/')); ?>" class="nymia-btn-gradient" style="text-decoration: none; display: inline-block; padding: 10px 20px; border-radius: 8px; font-weight: 600;">
+            <a href="<?php echo esc_url(function_exists('nymia_get_login_url') ? nymia_get_login_url() : home_url('/login/')); ?>" class="nymia-btn-gradient" style="text-decoration: none; display: inline-block; padding: 10px 20px; border-radius: 8px; font-weight: 600;">
                 <?php esc_html_e('Sign In', 'nymia'); ?>
             </a>
         <?php endif; ?>
     </div>
 </header>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    var menuToggle = document.getElementById('nymiaMobileMenuToggleHeader');
+    var searchToggle = document.getElementById('nymiaSearchToggleBtn');
+    var searchWrapper = document.getElementById('nymiaHeaderSearchWrapper');
+    var sidebar = document.querySelector('.nymia-sidebar');
+
+    if (menuToggle && sidebar) {
+        menuToggle.addEventListener('click', function(e) {
+            e.stopPropagation();
+            sidebar.classList.toggle('open');
+            document.body.style.overflow = sidebar.classList.contains('open') ? 'hidden' : '';
+        });
+    }
+
+    if (searchToggle && searchWrapper) {
+        searchToggle.addEventListener('click', function(e) {
+            e.stopPropagation();
+            searchWrapper.classList.toggle('active-mobile-search');
+            var searchInput = searchWrapper.querySelector('input[type="search"]');
+            if (searchInput && searchWrapper.classList.contains('active-mobile-search')) {
+                searchInput.focus();
+            }
+        });
+    }
+});
+</script>

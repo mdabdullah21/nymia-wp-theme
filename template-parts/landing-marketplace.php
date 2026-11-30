@@ -19,11 +19,74 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-$login_url = home_url('/login/');
+$login_url = function_exists('nymia_get_login_url') ? nymia_get_login_url() : home_url('/login/');
 $services_url = home_url('/services/');
 ?>
 
-<div class="nymia-landing-marketplace" style="color: #fff; max-width: 1360px; margin: 0 auto; padding-bottom: 60px;">
+<style>
+.nymia-landing-marketplace {
+    color: #fff;
+    max-width: 1360px;
+    width: 100%;
+    margin: 0 auto;
+    padding-bottom: 60px;
+    box-sizing: border-box;
+    min-width: 0;
+}
+.nymia-hero-marketplace {
+    width: 100%;
+    box-sizing: border-box;
+    min-width: 0;
+}
+.nymia-hero-trust-strip {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 16px;
+    margin-top: 36px;
+    padding-top: 24px;
+    border-top: 1px solid rgba(255,255,255,0.1);
+    width: 100%;
+    box-sizing: border-box;
+}
+.nymia-landing-cat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+    width: 100%;
+    box-sizing: border-box;
+}
+.nymia-how-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 24px;
+    width: 100%;
+    box-sizing: border-box;
+}
+@media (max-width: 768px) {
+    .nymia-hero-trust-strip {
+        grid-template-columns: repeat(2, 1fr) !important;
+        gap: 12px !important;
+    }
+    .nymia-landing-cat-grid {
+        grid-template-columns: repeat(2, 1fr) !important;
+        gap: 10px !important;
+    }
+    .nymia-landing-cat-card {
+        padding: 16px 12px !important;
+    }
+    .nymia-how-grid {
+        grid-template-columns: 1fr !important;
+        gap: 16px !important;
+    }
+}
+@media (max-width: 480px) {
+    .nymia-hero-trust-strip {
+        grid-template-columns: 1fr !important;
+    }
+}
+</style>
+
+<div class="nymia-landing-marketplace">
 
     <!-- ======================================== -->
     <!-- 1. HERO MARKETPLACE BANNER -->
@@ -134,7 +197,7 @@ $services_url = home_url('/services/');
             <p style="color: rgba(255,255,255,0.65); font-size: 15px; margin: 0;"><?php esc_html_e('Connect directly with vetted specialists in your industry', 'nymia'); ?></p>
         </div>
 
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px;">
+        <div class="nymia-landing-cat-grid">
             <?php
             $landing_categories = array(
                 array('name' => 'WordPress & WooCommerce', 'icon' => 'globe', 'count' => '40+ Gigs', 'link' => add_query_arg('vertical', 'WordPress', $services_url)),
@@ -145,7 +208,7 @@ $services_url = home_url('/services/');
             );
             foreach ($landing_categories as $cat):
             ?>
-            <a href="<?php echo esc_url($cat['link']); ?>" style="background: #181818; border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 22px 18px; text-decoration: none; color: #fff; transition: all 0.25s ease; display: flex; flex-direction: column; gap: 10px;" onmouseover="this.style.borderColor='rgba(255,87,34,0.5)'; this.style.transform='translateY(-3px)'; this.style.boxShadow='0 8px 24px rgba(255,87,34,0.12)';" onmouseout="this.style.borderColor='rgba(255,255,255,0.08)'; this.style.transform='translateY(0)'; this.style.boxShadow='none';">
+            <a href="<?php echo esc_url($cat['link']); ?>" class="nymia-landing-cat-card" style="background: #181818; border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 22px 18px; text-decoration: none; color: #fff; transition: all 0.25s ease; display: flex; flex-direction: column; gap: 10px;" onmouseover="this.style.borderColor='rgba(255,87,34,0.5)'; this.style.transform='translateY(-3px)'; this.style.boxShadow='0 8px 24px rgba(255,87,34,0.12)';" onmouseout="this.style.borderColor='rgba(255,255,255,0.08)'; this.style.transform='translateY(0)'; this.style.boxShadow='none';">
                 <div style="width: 42px; height: 42px; border-radius: 10px; background: rgba(255,87,34,0.12); display: flex; align-items: center; justify-content: center; color: #FF5722;">
                     <?php if ($cat['icon'] === 'zap'): ?>
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 20px; height: 20px;"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
@@ -176,7 +239,7 @@ $services_url = home_url('/services/');
             <p style="color: rgba(255,255,255,0.7); font-size: 14px; margin: 0;"><?php esc_html_e('From discovery to final delivery, work with verified professionals with complete peace of mind.', 'nymia'); ?></p>
         </div>
 
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 24px;">
+        <div class="nymia-how-grid">
             <div style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06); border-radius: 12px; padding: 24px; position: relative;">
                 <div style="width: 32px; height: 32px; border-radius: 50%; background: #FF5722; color: #fff; font-weight: 800; font-size: 14px; display: flex; align-items: center; justify-content: center; margin-bottom: 16px;">1</div>
                 <h3 style="font-size: 17px; font-weight: 700; color: #fff; margin: 0 0 8px 0;"><?php esc_html_e('Discover & Compare Gigs', 'nymia'); ?></h3>

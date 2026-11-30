@@ -15,7 +15,7 @@ if (isset($_GET['registration']) && $_GET['registration'] == 'success'): ?>
         </div>
         <div class="nymia-notification-content">
             <h4>Account Created!</h4>
-            <p>Your account has been created successfully. Welcome to Nymia!</p>
+            <p><?php printf(esc_html__('Your account has been created successfully. Welcome to %s!', 'nymia'), esc_html(get_bloginfo('name') ?: 'Aanur')); ?></p>
         </div>
         <button class="nymia-notification-close" onclick="this.closest('.nymia-notification-alert').remove()">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 16px; height: 16px;">

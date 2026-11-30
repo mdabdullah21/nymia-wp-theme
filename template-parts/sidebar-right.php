@@ -40,7 +40,7 @@ $current_user_id = $current_user ? $current_user->ID : 0;
     height: 75px !important;
     position: relative !important;
     overflow: hidden !important;
-    background: #1a1a24 !important;
+    background: linear-gradient(135deg, #1f1d2b 0%, #16151f 100%) !important;
 }
 .nymia-seller-cover-img {
     width: 100% !important;
@@ -127,41 +127,46 @@ $current_user_id = $current_user ? $current_user->ID : 0;
     justify-content: space-between !important;
     padding-top: 8px !important;
     border-top: 1px solid rgba(255, 255, 255, 0.05) !important;
-    gap: 8px !important;
+    gap: 6px !important;
+    flex-wrap: nowrap !important;
 }
 .nymia-seller-metrics {
     display: flex !important;
     align-items: center !important;
-    gap: 5px !important;
-    font-size: 11.5px !important;
+    gap: 4px !important;
+    font-size: 11px !important;
     flex-wrap: nowrap !important;
     min-width: 0 !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
 }
 .nymia-seller-rating {
     color: #f59e0b !important;
     font-weight: 700 !important;
-    display: flex !important;
+    display: inline-flex !important;
     align-items: center !important;
-    gap: 3px !important;
+    gap: 2px !important;
+    font-size: 11px !important;
 }
 .nymia-seller-price {
     color: #10b981 !important;
     font-weight: 700 !important;
-    font-size: 11.5px !important;
+    font-size: 11px !important;
     white-space: nowrap !important;
 }
 .nymia-seller-btn-link {
     background: rgba(255, 87, 34, 0.12) !important;
     border: 1px solid rgba(255, 87, 34, 0.3) !important;
     color: #FF8A65 !important;
-    font-size: 11.5px !important;
+    font-size: 11px !important;
     font-weight: 700 !important;
-    padding: 5px 12px !important;
+    padding: 4px 10px !important;
     border-radius: 6px !important;
     white-space: nowrap !important;
     display: inline-flex !important;
     align-items: center !important;
-    gap: 4px !important;
+    gap: 3px !important;
     flex-shrink: 0 !important;
     transition: all 0.2s ease !important;
 }
@@ -169,6 +174,9 @@ $current_user_id = $current_user ? $current_user->ID : 0;
     background: #FF5722 !important;
     border-color: #FF5722 !important;
     color: #ffffff !important;
+}
+.nymia-suggestions-list {
+    padding-bottom: 80px !important;
 }
 </style>
 
@@ -202,7 +210,7 @@ $current_user_id = $current_user ? $current_user->ID : 0;
                 <img src="<?php echo esc_url($cover_img); ?>" 
                      alt="<?php echo esc_attr($suggestion['name']); ?>" 
                      class="nymia-seller-cover-img"
-                     onerror="this.onerror=null; this.src='<?php echo esc_url($fallback_cover); ?>';" />
+                     onerror="this.style.display='none';" />
                 <div class="nymia-seller-cover-overlay"></div>
                 <?php if (!empty($suggestion['badge'])): ?>
                     <span class="nymia-seller-badge-tag">

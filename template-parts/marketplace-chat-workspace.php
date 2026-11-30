@@ -32,8 +32,16 @@ wp_enqueue_script('nymia-marketplace-chat', get_template_directory_uri() . '/ass
     <!-- 1. Top Navigation Bar -->
     <header class="nm-chat-topnav">
         <a href="<?php echo esc_url(home_url('/')); ?>" class="nm-chat-topnav-brand">
-            <span style="background:var(--nm-accent-primary); width:28px; height:28px; border-radius:6px; display:inline-flex; align-items:center; justify-content:center; font-weight:800; font-size:14px;">N</span>
-            <span>Nymia Marketplace</span>
+            <?php 
+            $custom_logo_id = get_theme_mod('custom_logo');
+            $site_name = get_bloginfo('name') ?: 'Aanur';
+            $first_letter = strtoupper(substr($site_name, 0, 1));
+            if ($custom_logo_id && ($logo_img = wp_get_attachment_image_src($custom_logo_id, 'full'))): ?>
+                <img src="<?php echo esc_url($logo_img[0]); ?>" alt="<?php echo esc_attr($site_name); ?>" style="max-height: 28px; width: auto;" />
+            <?php else: ?>
+                <span style="background:var(--nm-accent-primary); width:28px; height:28px; border-radius:6px; display:inline-flex; align-items:center; justify-content:center; font-weight:800; font-size:14px; color:#fff;"><?php echo esc_html($first_letter); ?></span>
+            <?php endif; ?>
+            <span><?php echo esc_html($site_name); ?> Marketplace</span>
         </a>
 
         <ul class="nm-chat-topnav-navs">

@@ -5,6 +5,7 @@
  */
 
 get_header();
+$brand_name = get_bloginfo('name') ?: 'Aanur';
 ?>
 
 <div class="nymia-container">
@@ -97,13 +98,13 @@ get_header();
                         <p>We collect information you provide directly to us, such as when you create an account, update your profile, upload content, or communicate with us. This includes your name, email address, username, and any other information you choose to provide.</p>
 
                         <h3><?php esc_html_e('2. How We Use Your Information', 'nymia'); ?></h3>
-                        <p>We use the information we collect to provide, maintain, and improve our services, to develop new services, and to protect Nymia and our users. We also use this information to offer you tailored content and communications.</p>
+                        <p>We use the information we collect to provide, maintain, and improve our services, to develop new services, and to protect <?php echo esc_html($brand_name); ?> and our users. We also use this information to offer you tailored content and communications.</p>
 
                         <h3><?php esc_html_e('3. Information Sharing', 'nymia'); ?></h3>
-                        <p>We do not share your personal information with companies, organizations, or individuals outside of Nymia except in the following cases: with your consent, for legal reasons, or to protect rights and safety.</p>
+                        <p>We do not share your personal information with companies, organizations, or individuals outside of <?php echo esc_html($brand_name); ?> except in the following cases: with your consent, for legal reasons, or to protect rights and safety.</p>
 
                         <h3><?php esc_html_e('4. Data Security', 'nymia'); ?></h3>
-                        <p>We work hard to protect Nymia and our users from unauthorized access to or unauthorized alteration, disclosure, or destruction of information we hold. We encrypt many of our services using SSL and review our information collection practices regularly.</p>
+                        <p>We work hard to protect <?php echo esc_html($brand_name); ?> and our users from unauthorized access to or unauthorized alteration, disclosure, or destruction of information we hold. We encrypt many of our services using SSL and review our information collection practices regularly.</p>
 
                         <h3><?php esc_html_e('5. Your Rights', 'nymia'); ?></h3>
                         <p>You have the right to access, update, or delete your personal information at any time. You can do this by logging into your account settings or by contacting us directly.</p>
@@ -122,16 +123,16 @@ get_header();
                     
                     <div class="nymia-policy-text">
                         <h3><?php esc_html_e('1. Acceptance of Terms', 'nymia'); ?></h3>
-                        <p>By accessing and using Nymia, you accept and agree to be bound by the terms and provision of this agreement. If you do not agree to these terms, please do not use our services.</p>
+                        <p>By accessing and using <?php echo esc_html($brand_name); ?>, you accept and agree to be bound by the terms and provision of this agreement. If you do not agree to these terms, please do not use our services.</p>
 
                         <h3><?php esc_html_e('2. User Accounts', 'nymia'); ?></h3>
                         <p>You are responsible for maintaining the confidentiality of your account and password. You agree to accept responsibility for all activities that occur under your account or password.</p>
 
                         <h3><?php esc_html_e('3. Content Guidelines', 'nymia'); ?></h3>
-                        <p>You are responsible for the content you upload to Nymia. You must not upload content that is illegal, offensive, or infringes on the rights of others. We reserve the right to remove any content that violates these terms.</p>
+                        <p>You are responsible for the content you upload to <?php echo esc_html($brand_name); ?>. You must not upload content that is illegal, offensive, or infringes on the rights of others. We reserve the right to remove any content that violates these terms.</p>
 
                         <h3><?php esc_html_e('4. Intellectual Property', 'nymia'); ?></h3>
-                        <p>All content on Nymia, including text, graphics, logos, and software, is the property of Nymia or its content suppliers and is protected by copyright laws.</p>
+                        <p>All content on <?php echo esc_html($brand_name); ?>, including text, graphics, logos, and software, is the property of <?php echo esc_html($brand_name); ?> or its content suppliers and is protected by copyright laws.</p>
 
                         <h3><?php esc_html_e('5. Termination', 'nymia'); ?></h3>
                         <p>We may terminate or suspend your account and access to our services immediately, without prior notice or liability, for any reason, including if you breach the Terms of Service.</p>

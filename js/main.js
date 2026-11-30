@@ -21,11 +21,19 @@ document.addEventListener('DOMContentLoaded', function () {
     // MOBILE MENU TOGGLE
     // ========================================
     const mobileMenuToggle = document.querySelector('.nymia-mobile-menu-toggle');
+    const headerMobileToggle = document.getElementById('nymiaMobileMenuToggleHeader');
     const sidebar = document.querySelector('.nymia-sidebar');
     const body = document.body;
 
-    // Create mobile menu toggle button if it doesn't exist
-    if (!mobileMenuToggle && sidebar) {
+    if (headerMobileToggle && sidebar) {
+        headerMobileToggle.addEventListener('click', function () {
+            sidebar.classList.toggle('open');
+            body.style.overflow = sidebar.classList.contains('open') ? 'hidden' : '';
+        });
+    }
+
+    // Create fallback mobile menu toggle button only if no header toggle exists
+    if (!mobileMenuToggle && !headerMobileToggle && sidebar) {
         const toggleBtn = document.createElement('button');
         toggleBtn.className = 'nymia-mobile-menu-toggle';
         toggleBtn.setAttribute('aria-label', 'Toggle Menu');

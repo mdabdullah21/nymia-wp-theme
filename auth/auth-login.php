@@ -36,10 +36,33 @@ if (is_user_logged_in()) {
 <body class="nymia-login-body" style="margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;">
 
 <div class="nymia-login-container">
+    <div style="margin-bottom: 24px; text-align: left;">
+        <a href="<?php echo esc_url(home_url('/')); ?>" style="color: rgba(255,255,255,0.7); font-size: 14px; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; transition: color 0.2s;" onmouseover="this.style.color='#FF5722'" onmouseout="this.style.color='rgba(255,255,255,0.7)'">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 16px; height: 16px;"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+            <?php esc_html_e('Back to site', 'nymia'); ?>
+        </a>
+    </div>
+
     <div class="nymia-login-header">
-        <div class="nymia-login-logo">N</div>
-        <h1 class="nymia-login-title">Welcome to Nymia</h1>
-        <p class="nymia-login-subtitle">Sign in to your account or create a new one</p>
+        <div class="nymia-login-logo" style="background: transparent; padding: 0; box-shadow: none; width: auto; height: auto;">
+            <a href="<?php echo esc_url(home_url('/')); ?>" title="<?php echo esc_attr(get_bloginfo('name', 'display')); ?>" style="display: inline-block;">
+                <?php 
+                $custom_logo_id = get_theme_mod('custom_logo');
+                if ($custom_logo_id && function_exists('wp_get_attachment_image_src')) {
+                    $logo_img = wp_get_attachment_image_src($custom_logo_id, 'full');
+                    if ($logo_img) {
+                        echo '<img src="' . esc_url($logo_img[0]) . '" alt="' . esc_attr(get_bloginfo('name')) . '" style="max-height: 48px; width: auto;" />';
+                    } else {
+                        echo '<img src="' . esc_url(get_template_directory_uri() . '/assets/images/nymia-logo.jpg') . '" alt="' . esc_attr(get_bloginfo('name')) . '" style="max-height: 48px; width: auto;" onerror="this.onerror=null; this.src=\'' . esc_url(get_template_directory_uri() . '/assets/images/dashboardLogo-Bt6G_8pS.png') . '\';" />';
+                    }
+                } else {
+                    echo '<img src="' . esc_url(get_template_directory_uri() . '/assets/images/nymia-logo.jpg') . '" alt="' . esc_attr(get_bloginfo('name')) . '" style="max-height: 48px; width: auto;" onerror="this.onerror=null; this.src=\'' . esc_url(get_template_directory_uri() . '/assets/images/dashboardLogo-Bt6G_8pS.png') . '\';" />';
+                }
+                ?>
+            </a>
+        </div>
+        <h1 class="nymia-login-title" style="margin-top: 12px;"><?php printf(esc_html__('Welcome to %s', 'nymia'), esc_html(get_bloginfo('name') ?: 'Aanur')); ?></h1>
+        <p class="nymia-login-subtitle"><?php esc_html_e('Sign in to your account or create a new one', 'nymia'); ?></p>
     </div>
     
     <div class="nymia-tabs">
@@ -77,7 +100,7 @@ if (is_user_logged_in()) {
                 <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <polyline points="20 6 9 17 4 12"></polyline>
                 </svg>
-                <span>Email verified successfully! Welcome to Nymia.</span>
+                <span><?php printf(esc_html__('Email verified successfully! Welcome to %s.', 'nymia'), esc_html(get_bloginfo('name') ?: 'Aanur')); ?></span>
             </div>
         <?php endif; ?>
         

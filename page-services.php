@@ -8,7 +8,35 @@
 
 get_header();
 
-$gigs = Nymia_Marketplace_Gigs::get_all_gigs();
+// =========================================================================
+// Check for dedicated Single Gig Route (/services/<slug>/)
+// =========================================================================
+$gig_slug = get_query_var('gig_slug');
+if (empty($gig_slug) && !empty($_GET['gig'])) {
+    $gig_slug = sanitize_title($_GET['gig']);
+}
+if (empty($gig_slug)) {
+    $req_path = trim(parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH), '/');
+    if (preg_match('#^services/([^/]+)$#i', $req_path, $matches)) {
+        $cand = sanitize_title($matches[1]);
+        if (!in_array($cand, array('page', 'feed', 'embed'))) {
+            $gig_slug = $cand;
+        }
+    }
+}
+
+$single_gig = null;
+if (!empty($gig_slug) && class_exists('Nymia_Marketplace_Gigs')) {
+    $single_gig = Nymia_Marketplace_Gigs::get_gig($gig_slug);
+}
+
+if (!empty($single_gig)) {
+    get_template_part('template-parts/single-gig-view');
+    get_footer();
+    return;
+}
+
+$gigs = class_exists('Nymia_Marketplace_Gigs') ? Nymia_Marketplace_Gigs::get_all_gigs() : array();
 $current_user_id = get_current_user_id();
 $can_manage_gigs = current_user_can('manage_options') || (function_exists('Nymia_Marketplace_RBAC::is_sales_rep') && Nymia_Marketplace_RBAC::is_sales_rep($current_user_id));
 
@@ -71,15 +99,38 @@ $specialist_names = array('Ramzan Haral', 'Tofiqul', 'Ewservices', 'Tanzin', 'Ny
                     <?php endif; ?>
                 </div>
 
-                <!-- 2. Search & Category Filters -->
+                <!-- 2. Search & Category Filters + Sorting & Price Range -->
                 <div class="nymia-gigs-controls-bar">
-                    <!-- Search Input -->
-                    <div class="nymia-gigs-search-wrap">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <circle cx="11" cy="11" r="8"></circle>
-                            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-                        </svg>
-                        <input type="text" id="nymiaGigSearchInput" placeholder="<?php esc_attr_e('Search gigs or keywords (e.g. WordPress, UI/UX, Speed)...', 'nymia'); ?>" autocomplete="off" />
+                    <!-- Top Controls Row: Search + Sort Dropdown + Price Filter -->
+                    <div style="display: flex; gap: 14px; align-items: center; justify-content: space-between; flex-wrap: wrap; margin-bottom: 14px; width: 100%;">
+                        <!-- Search Input -->
+                        <div class="nymia-gigs-search-wrap" style="flex: 1 1 280px;">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="11" cy="11" r="8"></circle>
+                                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                            </svg>
+                            <input type="text" id="nymiaGigSearchInput" placeholder="<?php esc_attr_e('Search gigs or keywords (e.g. WordPress, UI/UX, Speed)...', 'nymia'); ?>" autocomplete="off" />
+                        </div>
+
+                        <!-- Sort & Price Filter Group -->
+                        <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+                            <!-- Sort Dropdown -->
+                            <select id="nymiaGigSortSelect" class="nymia-gig-sort-select" style="background: #15151c; border: 1px solid rgba(255,255,255,0.12); color: #fff; padding: 10px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; outline: none; cursor: pointer;">
+                                <option value="default"><?php esc_html_e('Sort: Recommended', 'nymia'); ?></option>
+                                <option value="price-low"><?php esc_html_e('Price: Low to High', 'nymia'); ?></option>
+                                <option value="price-high"><?php esc_html_e('Price: High to Low', 'nymia'); ?></option>
+                                <option value="rating"><?php esc_html_e('Top Rated', 'nymia'); ?></option>
+                                <option value="orders"><?php esc_html_e('Most Orders', 'nymia'); ?></option>
+                            </select>
+
+                            <!-- Price Range Filter -->
+                            <div class="nymia-gig-price-filter" style="display: inline-flex; align-items: center; gap: 6px; background: #15151c; border: 1px solid rgba(255,255,255,0.12); border-radius: 8px; padding: 4px 10px;">
+                                <span style="font-size: 12px; color: rgba(255,255,255,0.6); font-weight: 600;"><?php esc_html_e('Price:', 'nymia'); ?></span>
+                                <input type="number" id="nymiaMinPrice" placeholder="Min $" min="0" style="width: 65px; background: transparent; border: none; color: #fff; font-size: 13px; outline: none;" />
+                                <span style="color: rgba(255,255,255,0.4);">-</span>
+                                <input type="number" id="nymiaMaxPrice" placeholder="Max $" min="0" style="width: 65px; background: transparent; border: none; color: #fff; font-size: 13px; outline: none;" />
+                            </div>
+                        </div>
                     </div>
 
                     <!-- Category Filter Pills -->
@@ -114,14 +165,18 @@ $specialist_names = array('Ramzan Haral', 'Tofiqul', 'Ewservices', 'Tanzin', 'Ny
                             $rating = (float) ($stats['rating'] ?? 4.9);
                             $review_count = (int) ($stats['reviews'] ?? 24);
                             $order_count = (int) ($stats['orders'] ?? 18);
+                            $gig_url = esc_url(home_url('/services/' . (!empty($g['slug']) ? $g['slug'] . '/' : '?gig=' . $g['id'])));
                         ?>
-                            <div class="nymia-gig-card" data-gig-id="<?php echo esc_attr($g['id']); ?>" data-vertical="<?php echo esc_attr($g['vertical']); ?>" data-title="<?php echo esc_attr(strtolower($g['title'])); ?>">
+                            <div class="nymia-gig-card" data-gig-id="<?php echo esc_attr($g['id']); ?>" data-vertical="<?php echo esc_attr($g['vertical']); ?>" data-title="<?php echo esc_attr(strtolower($g['title'])); ?>" data-price="<?php echo esc_attr($starting_price); ?>" data-rating="<?php echo esc_attr($rating); ?>" data-orders="<?php echo esc_attr($order_count); ?>">
                                 <!-- Card Media / Banner -->
-                                <div class="nymia-gig-card-media" style="<?php echo esc_attr($bg_style); ?>">
+                                <a href="<?php echo $gig_url; ?>" class="nymia-gig-card-media" style="<?php echo esc_attr($bg_style); ?>">
+                                    <?php if (!empty($g['thumbnail_url'])): ?>
+                                        <img src="<?php echo esc_url($g['thumbnail_url']); ?>" alt="<?php echo esc_attr($g['title']); ?>" style="width:100%; height:100%; object-fit:cover; display:block;" loading="lazy" />
+                                    <?php endif; ?>
                                     <div class="nymia-gig-card-media-overlay"></div>
                                     
                                     <!-- Favorite Button -->
-                                    <button type="button" class="nymia-gig-favorite-btn" title="<?php esc_attr_e('Save to favorites', 'nymia'); ?>" onclick="event.stopPropagation(); this.classList.toggle('is-saved');">
+                                    <button type="button" class="nymia-gig-favorite-btn" title="<?php esc_attr_e('Save to favorites', 'nymia'); ?>" onclick="event.preventDefault(); event.stopPropagation(); this.classList.toggle('is-saved');">
                                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                             <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
                                         </svg>
@@ -137,7 +192,7 @@ $specialist_names = array('Ramzan Haral', 'Tofiqul', 'Ewservices', 'Tanzin', 'Ny
                                         <span class="dot"></span>
                                         <span class="dot"></span>
                                     </div>
-                                </div>
+                                </a>
 
                                 <!-- Card Body -->
                                 <div class="nymia-gig-card-body">
@@ -152,7 +207,9 @@ $specialist_names = array('Ramzan Haral', 'Tofiqul', 'Ewservices', 'Tanzin', 'Ny
 
                                     <!-- Gig Title -->
                                     <h3 class="nymia-gig-title" title="<?php echo esc_attr($g['title']); ?>">
-                                        <?php echo esc_html($g['title']); ?>
+                                        <a href="<?php echo $gig_url; ?>" style="color:inherit; text-decoration:none;">
+                                            <?php echo esc_html($g['title']); ?>
+                                        </a>
                                     </h3>
 
                                     <!-- Rating & Reviews & Orders -->
@@ -545,23 +602,16 @@ Security Hardening & Full QA Test
 /* 3. Fiverr-Style Cards Grid */
 .nymia-gigs-grid {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
     gap: 22px;
+    width: 100%;
+    box-sizing: border-box;
 }
 
-@media (max-width: 1200px) {
-    .nymia-gigs-grid {
-        grid-template-columns: repeat(3, 1fr);
-    }
-}
-@media (max-width: 860px) {
-    .nymia-gigs-grid {
-        grid-template-columns: repeat(2, 1fr);
-    }
-}
 @media (max-width: 560px) {
     .nymia-gigs-grid {
         grid-template-columns: 1fr;
+        gap: 16px;
     }
 }
 
@@ -1084,25 +1134,93 @@ Security Hardening & Full QA Test
 document.addEventListener('DOMContentLoaded', function() {
     const searchInput = document.getElementById('nymiaGigSearchInput');
     const filterPills = document.querySelectorAll('.nymia-gig-pill');
-    const cards = document.querySelectorAll('.nymia-gig-card');
+    const sortSelect = document.getElementById('nymiaGigSortSelect');
+    const minPriceInput = document.getElementById('nymiaMinPrice');
+    const maxPriceInput = document.getElementById('nymiaMaxPrice');
+    const gridContainer = document.getElementById('nymiaGigsGrid');
+    let cards = Array.from(document.querySelectorAll('.nymia-gig-card'));
 
     let currentVertical = 'all';
     let searchQuery = '';
+    let minPrice = null;
+    let maxPrice = null;
+    let currentSort = 'default';
 
-    // Filter Logic
+    // Parse URL parameter ?category=... or ?vertical=...
+    const urlParams = new URLSearchParams(window.location.search);
+    const initialCategory = (urlParams.get('category') || urlParams.get('vertical') || '').toLowerCase().trim();
+    if (initialCategory) {
+        filterPills.forEach(pill => {
+            const pVert = pill.getAttribute('data-vertical').toLowerCase();
+            const pText = pill.textContent.toLowerCase();
+            if (pVert === initialCategory || pText.includes(initialCategory) || initialCategory.includes(pVert)) {
+                filterPills.forEach(p => p.classList.remove('active'));
+                pill.classList.add('active');
+                currentVertical = pill.getAttribute('data-vertical');
+            }
+        });
+    }
+
+    // Filter & Sort Logic
     function applyFilters() {
         cards.forEach(card => {
-            const cardVertical = card.getAttribute('data-vertical');
-            const cardTitle = card.getAttribute('data-title');
+            const cardVertical = card.getAttribute('data-vertical') || '';
+            const cardTitle = card.getAttribute('data-title') || '';
+            const cardPrice = parseFloat(card.getAttribute('data-price') || '0');
 
-            const matchVertical = (currentVertical === 'all' || cardVertical === currentVertical);
-            const matchSearch = (!searchQuery || cardTitle.includes(searchQuery));
+            const matchVertical = (currentVertical === 'all' || cardVertical.toLowerCase() === currentVertical.toLowerCase());
+            const matchSearch = (!searchQuery || cardTitle.includes(searchQuery) || cardVertical.toLowerCase().includes(searchQuery));
+            const matchMinPrice = (minPrice === null || cardPrice >= minPrice);
+            const matchMaxPrice = (maxPrice === null || cardPrice <= maxPrice);
 
-            if (matchVertical && matchSearch) {
+            if (matchVertical && matchSearch && matchMinPrice && matchMaxPrice) {
                 card.style.display = 'flex';
             } else {
                 card.style.display = 'none';
             }
+        });
+
+        // Dynamic Sorting in Grid
+        if (currentSort !== 'default' && gridContainer) {
+            const visibleCards = cards.filter(c => c.style.display !== 'none');
+            visibleCards.sort((a, b) => {
+                const priceA = parseFloat(a.getAttribute('data-price') || '0');
+                const priceB = parseFloat(b.getAttribute('data-price') || '0');
+                const ratingA = parseFloat(a.getAttribute('data-rating') || '0');
+                const ratingB = parseFloat(b.getAttribute('data-rating') || '0');
+                const ordersA = parseInt(a.getAttribute('data-orders') || '0', 10);
+                const ordersB = parseInt(b.getAttribute('data-orders') || '0', 10);
+
+                if (currentSort === 'price-low') return priceA - priceB;
+                if (currentSort === 'price-high') return priceB - priceA;
+                if (currentSort === 'rating') return ratingB - ratingA;
+                if (currentSort === 'orders') return ordersB - ordersA;
+                return 0;
+            });
+            visibleCards.forEach(card => gridContainer.appendChild(card));
+        }
+    }
+
+    if (sortSelect) {
+        sortSelect.addEventListener('change', function() {
+            currentSort = this.value;
+            applyFilters();
+        });
+    }
+
+    if (minPriceInput) {
+        minPriceInput.addEventListener('input', function() {
+            const val = parseFloat(this.value);
+            minPrice = isNaN(val) ? null : val;
+            applyFilters();
+        });
+    }
+
+    if (maxPriceInput) {
+        maxPriceInput.addEventListener('input', function() {
+            const val = parseFloat(this.value);
+            maxPrice = isNaN(val) ? null : val;
+            applyFilters();
         });
     }
 
@@ -1124,23 +1242,46 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 
+    // Initial filter run
+    applyFilters();
+
     // Modal Details Logic
     const modalBackdrop = document.getElementById('nymiaGigModalBackdrop');
     const modalBody = document.getElementById('nymiaGigModalBody');
     const modalClose = document.getElementById('nymiaGigModalClose');
 
+    function closeServicesModal() {
+        if (modalBackdrop) modalBackdrop.style.display = 'none';
+        if (history.state && history.state.gig_id) {
+            history.pushState(null, '', '<?php echo esc_url(home_url("/services/")); ?>');
+        }
+    }
+
     if (modalClose) {
-        modalClose.addEventListener('click', () => { modalBackdrop.style.display = 'none'; });
+        modalClose.addEventListener('click', closeServicesModal);
     }
     if (modalBackdrop) {
         modalBackdrop.addEventListener('click', (e) => {
-            if (e.target === modalBackdrop) modalBackdrop.style.display = 'none';
+            if (e.target === modalBackdrop) closeServicesModal();
         });
     }
+
+    window.addEventListener('popstate', function(e) {
+        if (!e.state || !e.state.gig_id) {
+            if (modalBackdrop) modalBackdrop.style.display = 'none';
+        }
+    });
 
     // Card click -> Open details modal
     cards.forEach(card => {
         card.addEventListener('click', function(e) {
+            if (e.target.closest('.nymia-gig-fav-btn') || e.target.closest('button')) {
+                return; // Let favorite buttons handle click
+            }
+            if (e.metaKey || e.ctrlKey || e.shiftKey || e.which === 2) {
+                return; // Allow middle-click or cmd/ctrl click to open in new tab natively
+            }
+            e.preventDefault();
             const gigId = this.getAttribute('data-gig-id');
             if (!gigId) return;
 
@@ -1152,6 +1293,10 @@ document.addEventListener('DOMContentLoaded', function() {
                 .then(res => {
                     if (res && res.success && res.data.gig) {
                         renderGigModal(res.data.gig);
+                        const gigSlug = res.data.gig.slug || res.data.gig.id;
+                        try {
+                            history.pushState({ gig_id: res.data.gig.id, gig_slug: gigSlug }, '', '<?php echo esc_url(home_url("/services/")); ?>' + gigSlug + '/');
+                        } catch(e) {}
                     } else {
                         modalBody.innerHTML = '<div style="padding: 40px; text-align: center; color: #f87171;">Could not load gig.</div>';
                     }
@@ -1240,6 +1385,11 @@ document.addEventListener('DOMContentLoaded', function() {
                 <div class="nymia-modal-actions">
                     <a href="${checkoutUrl}" class="nymia-modal-btn-order">Order Service ($${data.price})</a>
                     <a href="<?php echo esc_url(home_url('/messages/')); ?>" class="nymia-modal-btn-chat">Contact Specialist</a>
+                </div>
+                <div style="margin-top: 14px; text-align: center;">
+                    <a href="<?php echo esc_url(home_url('/services/')); ?>${gig.slug ? gig.slug + '/' : '?gig=' + gig.id}" class="nymia-modal-btn-full" style="display: inline-flex; align-items: center; justify-content: center; gap: 6px; color: #ff7a00; font-weight: 700; text-decoration: none; font-size: 14px; padding: 8px 18px; border: 1px solid rgba(255,122,0,0.3); border-radius: 8px; transition: all 0.2s;" onmouseover="this.style.background='rgba(255,122,0,0.1)'" onmouseout="this.style.background='transparent'">
+                        <?php esc_html_e('View Full Details', 'nymia'); ?> &rarr;
+                    </a>
                 </div>
             `;
         }

@@ -146,14 +146,18 @@ $services_page_url = home_url('/services/');
             $rating = (float) ($stats['rating'] ?? 4.9);
             $review_count = (int) ($stats['reviews'] ?? 24);
             $order_count = (int) ($stats['orders'] ?? 18);
+            $gig_url = esc_url(home_url('/services/' . (!empty($g['slug']) ? $g['slug'] . '/' : '?gig=' . $g['id'])));
         ?>
             <div class="nymia-gig-card nymia-dash-gig-card" data-gig-id="<?php echo esc_attr($g['id']); ?>" data-vertical="<?php echo esc_attr($g['vertical']); ?>">
                 <!-- 16:9 Banner Media -->
-                <div class="nymia-gig-card-media" style="<?php echo esc_attr($bg_style); ?>">
+                <a href="<?php echo $gig_url; ?>" class="nymia-gig-card-media" style="<?php echo esc_attr($bg_style); ?>">
+                    <?php if (!empty($g['thumbnail_url'])): ?>
+                        <img src="<?php echo esc_url($g['thumbnail_url']); ?>" alt="<?php echo esc_attr($g['title']); ?>" style="width:100%; height:100%; object-fit:cover; display:block;" loading="lazy" />
+                    <?php endif; ?>
                     <div class="nymia-gig-card-media-overlay"></div>
                     
                     <!-- Favorite Button -->
-                    <button type="button" class="nymia-gig-favorite-btn" title="<?php esc_attr_e('Save to favorites', 'nymia'); ?>" onclick="event.stopPropagation(); this.classList.toggle('is-saved');">
+                    <button type="button" class="nymia-gig-favorite-btn" title="<?php esc_attr_e('Save to favorites', 'nymia'); ?>" onclick="event.preventDefault(); event.stopPropagation(); this.classList.toggle('is-saved');">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
                         </svg>
@@ -169,7 +173,7 @@ $services_page_url = home_url('/services/');
                         <span class="dot"></span>
                         <span class="dot"></span>
                     </div>
-                </div>
+                </a>
 
                 <!-- Card Body -->
                 <div class="nymia-gig-card-body">
@@ -184,7 +188,9 @@ $services_page_url = home_url('/services/');
 
                     <!-- Gig Title -->
                     <h3 class="nymia-gig-title" title="<?php echo esc_attr($g['title']); ?>">
-                        <?php echo esc_html($g['title']); ?>
+                        <a href="<?php echo $gig_url; ?>" style="color:inherit; text-decoration:none;">
+                            <?php echo esc_html($g['title']); ?>
+                        </a>
                     </h3>
 
                     <!-- Rating & Reviews & Orders -->
@@ -317,22 +323,28 @@ $services_page_url = home_url('/services/');
     transform: translateX(3px);
 }
 
-/* 4-Column Grid for Dashboard */
+/* Responsive Grid for Featured Gigs */
 .nymia-dash-gigs-grid {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
     gap: 20px;
+    width: 100%;
+    box-sizing: border-box;
 }
 
-@media (max-width: 1200px) {
+@media (max-width: 768px) {
     .nymia-dash-gigs-grid {
-        grid-template-columns: repeat(2, 1fr);
+        display: flex;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        -webkit-overflow-scrolling: touch;
+        gap: 16px;
+        padding-bottom: 12px;
+        scrollbar-width: thin;
     }
-}
-
-@media (max-width: 600px) {
-    .nymia-dash-gigs-grid {
-        grid-template-columns: 1fr;
+    .nymia-dash-gig-card {
+        flex: 0 0 clamp(260px, 78vw, 300px);
+        scroll-snap-align: start;
     }
 }
 
@@ -747,17 +759,37 @@ document.addEventListener('DOMContentLoaded', function() {
     const modalClose = document.getElementById('nymiaDashGigModalClose');
     const modalBody = document.getElementById('nymiaDashGigModalBody');
 
+    function closeDashModal() {
+        if (modalBackdrop) modalBackdrop.style.display = 'none';
+        if (history.state && history.state.gig_id) {
+            history.pushState(null, '', window.location.pathname);
+        }
+    }
+
     if (modalClose && modalBackdrop) {
-        modalClose.addEventListener('click', () => { modalBackdrop.style.display = 'none'; });
+        modalClose.addEventListener('click', closeDashModal);
     }
     if (modalBackdrop) {
         modalBackdrop.addEventListener('click', (e) => {
-            if (e.target === modalBackdrop) modalBackdrop.style.display = 'none';
+            if (e.target === modalBackdrop) closeDashModal();
         });
     }
 
+    window.addEventListener('popstate', function(e) {
+        if (!e.state || !e.state.gig_id) {
+            if (modalBackdrop) modalBackdrop.style.display = 'none';
+        }
+    });
+
     dashCards.forEach(card => {
-        card.addEventListener('click', function() {
+        card.addEventListener('click', function(e) {
+            if (e.target.closest('.nymia-gig-fav-btn') || e.target.closest('button')) {
+                return; // Let favorite buttons handle click
+            }
+            if (e.metaKey || e.ctrlKey || e.shiftKey || e.which === 2) {
+                return; // Allow middle-click or cmd/ctrl click to open in new tab natively
+            }
+            e.preventDefault();
             const gigId = this.getAttribute('data-gig-id');
             if (!gigId) return;
 
@@ -770,6 +802,10 @@ document.addEventListener('DOMContentLoaded', function() {
                     .then(res => {
                         if (res && res.success && res.data.gig) {
                             renderDashGigModal(res.data.gig);
+                            const gigSlug = res.data.gig.slug || res.data.gig.id;
+                            try {
+                                history.pushState({ gig_id: res.data.gig.id, gig_slug: gigSlug }, '', '<?php echo esc_url(home_url("/services/")); ?>' + gigSlug + '/');
+                            } catch(e) {}
                         } else {
                             modalBody.innerHTML = '<div style="padding: 40px; text-align: center; color: #f87171;">Could not load gig.</div>';
                         }
@@ -861,6 +897,11 @@ document.addEventListener('DOMContentLoaded', function() {
                 <div class="nymia-modal-actions">
                     <a href="${checkoutUrl}" class="nymia-modal-btn-order">Order Service ($${data.price})</a>
                     <a href="<?php echo esc_url(home_url('/messages/')); ?>" class="nymia-modal-btn-chat">Contact Specialist</a>
+                </div>
+                <div style="margin-top: 14px; text-align: center;">
+                    <a href="<?php echo esc_url(home_url('/services/')); ?>${gig.slug ? gig.slug + '/' : '?gig=' + gig.id}" class="nymia-modal-btn-full" style="display: inline-flex; align-items: center; justify-content: center; gap: 6px; color: #ff7a00; font-weight: 700; text-decoration: none; font-size: 14px; padding: 8px 18px; border: 1px solid rgba(255,122,0,0.3); border-radius: 8px; transition: all 0.2s;" onmouseover="this.style.background='rgba(255,122,0,0.1)'" onmouseout="this.style.background='transparent'">
+                        <?php esc_html_e('View Full Details', 'nymia'); ?> &rarr;
+                    </a>
                 </div>
             `;
         }
