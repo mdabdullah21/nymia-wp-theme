@@ -471,7 +471,7 @@
 
         const apiUrl = container.getAttribute('data-api') || container.getAttribute('data-source');
         if (!apiUrl) {
-            container.innerHTML = '<div style="color:red; font-size:12px;">Nymia Reviews Error: Missing data-api URL attribute.</div>';
+            container.innerHTML = '<div style="color:red; font-size:12px;">Aanur Reviews Error: Missing data-api URL attribute.</div>';
             return;
         }
 
@@ -504,7 +504,7 @@
                 renderReviewsUI(container, data, theme, layout, customTitle, modal);
             })
             .catch(err => {
-                console.warn('Nymia Reviews Embed error:', err);
+                console.warn('Aanur Reviews Embed error:', err);
                 container.innerHTML = `
                     <div style="padding:20px; text-align:center; color:#aaa; font-size:13px; border:1px dashed rgba(255,255,255,0.1); border-radius:10px;">
                         ⚠️ Unable to load live reviews. Please verify the API URL.

@@ -608,7 +608,7 @@ class Nymia_Marketplace_Email_Campaigns {
 
         $target_email = sanitize_email($_POST['test_email'] ?? '');
         $subject      = sanitize_text_field($_POST['subject'] ?? 'Test Campaign Preview');
-        $body         = wp_kses_post($_POST['body'] ?? '<p>Hello {name}, this is a test email preview from Nymia.</p>');
+        $body         = wp_kses_post($_POST['body'] ?? '<p>Hello {name}, this is a test email preview from Aanur.</p>');
 
         if (!is_email($target_email)) {
             wp_send_json_error(array('message' => __('Invalid test email address.', 'nymia')));

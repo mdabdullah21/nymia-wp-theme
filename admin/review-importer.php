@@ -1038,7 +1038,7 @@ function nymia_review_importer_page() {
             if (btnTestApi) btnTestApi.href = fullApiUrl;
 
             // 2. Build Universal JS Embed Code
-            const jsCode = `<!-- Nymia Live Reviews & Proofs Widget -->\n` +
+            const jsCode = `<!-- Aanur Live Reviews & Proofs Widget -->\n` +
 `<div id="nymia-reviews-widget" \n` +
 `     data-api="${fullApiUrl}" \n` +
 `     data-theme="${theme}" \n` +

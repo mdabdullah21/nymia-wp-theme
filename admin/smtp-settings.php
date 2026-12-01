@@ -156,12 +156,12 @@ function nymia_smtp_settings_page() {
 
                     <div class="nymia-form-field">
                         <label for="nymia_smtp_from_email"><?php esc_html_e('From Email Address', 'nymia'); ?></label>
-                        <input type="email" id="nymia_smtp_from_email" name="nymia_smtp_from_email" class="regular-text" placeholder="noreply@nymia.com" value="<?php echo esc_attr($from_email); ?>">
+                        <input type="email" id="nymia_smtp_from_email" name="nymia_smtp_from_email" class="regular-text" placeholder="noreply@aanur.com" value="<?php echo esc_attr($from_email); ?>">
                     </div>
 
                     <div class="nymia-form-field">
                         <label for="nymia_smtp_from_name"><?php esc_html_e('From Name', 'nymia'); ?></label>
-                        <input type="text" id="nymia_smtp_from_name" name="nymia_smtp_from_name" class="regular-text" placeholder="Nymia" value="<?php echo esc_attr($from_name); ?>">
+                        <input type="text" id="nymia_smtp_from_name" name="nymia_smtp_from_name" class="regular-text" placeholder="Aanur" value="<?php echo esc_attr($from_name); ?>">
                     </div>
                 </section>
 

@@ -233,7 +233,7 @@ get_header();
                 </div>
                 <h3><?php esc_html_e('Questions About Our Privacy Policy?', 'nymia'); ?></h3>
                 <p><?php esc_html_e('If you have any questions, concerns, or requests regarding this Privacy Policy or our data practices, please contact us at:', 'nymia'); ?></p>
-                <a href="mailto:support@nymia.com" class="nymia-contact-email">support@nymia.com</a>
+                <a href="mailto:support@aanur.com" class="nymia-contact-email">support@aanur.com</a>
             </div>
         </div>
     </div>

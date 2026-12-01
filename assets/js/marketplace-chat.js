@@ -605,7 +605,7 @@
                 if (m.is_safety_flagged) {
                     safetyWarningHtml = `
                         <div class="nm-safety-flag-box">
-                            ⚠️ <strong>Safety Warning:</strong> Off-platform payment requests violate Nymia Escrow policy. Keep transactions on-platform.
+                            ⚠️ <strong>Safety Warning:</strong> Off-platform payment requests violate Aanur Escrow policy. Keep transactions on-platform.
                         </div>
                     `;
                 }

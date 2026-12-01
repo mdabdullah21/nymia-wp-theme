@@ -143,7 +143,7 @@ function nymia_stripe_settings_page() {
 
                     <div class="nymia-form-field">
                         <label for="nymia_stripe_statement_descriptor"><?php esc_html_e('Statement Descriptor (optional)', 'nymia'); ?></label>
-                        <input type="text" id="nymia_stripe_statement_descriptor" name="nymia_stripe_statement_descriptor" value="<?php echo esc_attr($statement_prefix); ?>" maxlength="22" placeholder="NYMIA*CREATOR AUDIO">
+                        <input type="text" id="nymia_stripe_statement_descriptor" name="nymia_stripe_statement_descriptor" value="<?php echo esc_attr($statement_prefix); ?>" maxlength="22" placeholder="AANUR*MARKETPLACE">
                         <p class="description"><?php esc_html_e('Appears on customer bank statements. Up to 22 characters, capital letters.', 'nymia'); ?></p>
                     </div>
 

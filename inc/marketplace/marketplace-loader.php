@@ -248,7 +248,7 @@ class Nymia_Marketplace_Loader {
         <div class="wrap" style="max-width:1200px;">
             <h1 style="display:flex; align-items:center; gap:10px;">
                 <span class="dashicons dashicons-store" style="font-size:28px;"></span>
-                <?php esc_html_e('Nymia Marketplace Architecture & System Health', 'nymia'); ?>
+                <?php esc_html_e('Aanur Marketplace Architecture & System Health', 'nymia'); ?>
             </h1>
 
             <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap:16px; margin:20px 0;">

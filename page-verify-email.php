@@ -291,7 +291,7 @@ if ($resent) {
             <!-- Verification Form -->
             <div class="nymia-verify-card">
                 <div class="nymia-verify-header">
-                    <div class="nymia-verify-logo">nymia</div>
+                    <div class="nymia-verify-logo">Aanur</div>
                     <h1 class="nymia-verify-title">Verify Your Email</h1>
                     <p class="nymia-verify-subtitle">
                         We've sent a verification code to<br>

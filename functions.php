@@ -11,7 +11,7 @@
  * - Dashboard data management
  * 
  * @package Nymia
- * @version 4.3.4
+ * @version 4.3.5
  */
 
 // ==========================================
@@ -22,7 +22,7 @@ if (!defined('ABSPATH')) {
 }
 
 if (!defined('NYMIA_THEME_VERSION')) {
-    define('NYMIA_THEME_VERSION', '4.3.4');
+    define('NYMIA_THEME_VERSION', '4.3.5');
 }
 
 /**
@@ -171,7 +171,7 @@ function nymia_create_dashboard_page() {
     if (!$dashboard_page) {
         $page_data = array(
             'post_title'    => 'Dashboard',
-            'post_content'  => 'Welcome to your Nymia Dashboard. Manage your orders, browse creative services, and collaborate.',
+            'post_content'  => 'Welcome to your Aanur Dashboard. Manage your orders, browse creative services, and collaborate.',
             'post_status'   => 'publish',
             'post_type'     => 'page',
             'post_name'     => 'dashboard',
@@ -2519,8 +2519,8 @@ add_action('after_switch_theme', 'nymia_theme_activation');
 function nymia_debug_info() {
     if (current_user_can('manage_options') && isset($_GET['nymia_debug'])) {
         echo '<div style="background: #000; color: #fff; padding: 20px; margin: 20px; border-radius: 5px;">';
-        echo '<h3>Nymia Theme Debug Info</h3>';
-        echo '<p>Theme is active: ' . (wp_get_theme()->get('Name') === 'Nymia Theme' ? 'Yes' : 'No') . '</p>';
+        echo '<h3>Aanur Theme Debug Info</h3>';
+        echo '<p>Theme is active: ' . (in_array(wp_get_theme()->get('Name'), array('Aanur Theme', 'Nymia Theme'), true) ? 'Yes' : 'No') . '</p>';
         echo '<p>Dashboard page exists: ' . (get_page_by_path('dashboard') ? 'Yes' : 'No') . '</p>';
         echo '<p>Front page: ' . get_option('page_on_front') . '</p>';
         echo '<p>Show on front: ' . get_option('show_on_front') . '</p>';
@@ -4267,13 +4267,13 @@ function nymia_send_test_email_handler() {
         wp_send_json_error(array('message' => __('Invalid recipient email address.', 'nymia')));
     }
 
-    $subject = sprintf(__('[Nymia] Test Email Delivery (%s)', 'nymia'), date('Y-m-d H:i:s'));
-    $body = "Congratulations!\n\nThis is a test email sent from your Nymia platform.\n";
+    $subject = sprintf(__('[Aanur] Test Email Delivery (%s)', 'nymia'), date('Y-m-d H:i:s'));
+    $body = "Congratulations!\n\nThis is a test email sent from your Aanur platform.\n";
     $body .= "Your SMTP settings are working properly, and your site can successfully deliver emails!\n\n";
     $body .= "Timestamp: " . current_time('mysql') . "\n";
     $body .= "Server: " . esc_html(get_option('nymia_smtp_host', 'PHP mail()')) . "\n";
     $body .= "Port: " . esc_html(get_option('nymia_smtp_port', '587')) . "\n\n";
-    $body .= "Best regards,\nThe Nymia Team";
+    $body .= "Best regards,\nThe Aanur Team";
 
     // Track any PHPMailer error output
     $error_info = '';
@@ -4318,13 +4318,13 @@ function nymia_generate_verification_code() {
  * @return bool True on success, false on failure
  */
 function nymia_send_verification_email($email, $verification_code) {
-    $subject = 'Verify Your Email - Nymia';
+    $subject = 'Verify Your Email - Aanur';
     $message = "Hello!\n\n";
-    $message .= "Thank you for signing up with Nymia!\n\n";
+    $message .= "Thank you for signing up with Aanur!\n\n";
     $message .= "Your verification code is: " . $verification_code . "\n\n";
     $message .= "Please enter this code on the verification page to complete your registration.\n\n";
     $message .= "If you did not request this, please ignore this email.\n\n";
-    $message .= "Best regards,\nThe Nymia Team";
+    $message .= "Best regards,\nThe Aanur Team";
     
     $headers = array('Content-Type: text/plain; charset=UTF-8');
     
@@ -5417,7 +5417,7 @@ function nymia_send_account_status_email($user, $status, $note = '', $expires_at
 
     if (!empty($note)) {
         $message_lines[] = '';
-        $message_lines[] = __('Message from the Nymia team:', 'nymia');
+        $message_lines[] = __('Message from the Aanur team:', 'nymia');
         $message_lines[] = $note;
     }
 
@@ -5642,7 +5642,7 @@ add_action('init', function() {
 });
 
 /**
- * Filter the_content to dynamically clean any lingering "audio content overview" text
+ * Filter the_content to dynamically clean any lingering "audio content overview" or legacy "Nymia" brand text
  */
 add_filter('the_content', function($content) {
     if (strpos($content, 'audio content overview') !== false) {
@@ -5661,6 +5661,9 @@ add_filter('the_content', function($content) {
             ),
             $content
         );
+    }
+    if (stripos($content, 'nymia') !== false) {
+        $content = preg_replace('/(?<![a-zA-Z0-9_.\-\/])nymia(?![a-zA-Z0-9_\-\/])/i', 'Aanur', $content);
     }
     return $content;
 }, 20);

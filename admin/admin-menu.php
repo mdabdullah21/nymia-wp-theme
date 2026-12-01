@@ -12,8 +12,8 @@ if (!defined('ABSPATH')) {
  */
 function nymia_add_admin_menu() {
     add_menu_page(
-        'Nymia Theme Settings',
-        'Nymia Settings',
+        'Aanur Theme Settings',
+        'Aanur Settings',
         'manage_options',
         'nymia-theme-settings',
         'nymia_theme_settings_page',

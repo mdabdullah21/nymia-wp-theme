@@ -14,7 +14,7 @@ self.addEventListener('activate', (event) => {
 // Handle incoming Web Push notifications (if Web Push service is configured)
 self.addEventListener('push', (event) => {
     let data = {
-        title: 'Nymia',
+        title: 'Aanur',
         body: 'You have a new message',
         icon: '/wp-content/themes/nymia-wp-theme/assets/pwa/icon-192.png',
         badge: '/wp-content/themes/nymia-wp-theme/assets/pwa/icon-192.png',

@@ -288,7 +288,7 @@ $selected_order_id = absint($_GET['order_id'] ?? ($active_orders[0]['ID'] ?? 0))
                             </div>
                         </div>
                         <p style="color:#64748b; font-size:14px; margin-bottom:20px;">
-                            <?php esc_html_e('Thank you for partnering with Nymia. You can re-hire this representative instantly or download your verified invoice.', 'nymia'); ?>
+                            <?php esc_html_e('Thank you for partnering with Aanur. You can re-hire this representative instantly or download your verified invoice.', 'nymia'); ?>
                         </p>
 
                         <!-- Review Submission Section -->
