@@ -210,6 +210,8 @@ $current_user_id = $current_user ? $current_user->ID : 0;
                 <img src="<?php echo esc_url($cover_img); ?>" 
                      alt="<?php echo esc_attr($suggestion['name']); ?>" 
                      class="nymia-seller-cover-img"
+                     width="300" height="75"
+                     loading="lazy"
                      onerror="this.style.display='none';" />
                 <div class="nymia-seller-cover-overlay"></div>
                 <?php if (!empty($suggestion['badge'])): ?>
@@ -226,6 +228,8 @@ $current_user_id = $current_user ? $current_user->ID : 0;
                     <img src="<?php echo esc_url($suggestion['avatar']); ?>" 
                          alt="<?php echo esc_attr($suggestion['name']); ?>" 
                          class="nymia-seller-avatar-img"
+                         width="44" height="44"
+                         loading="lazy"
                          onerror="this.onerror=null; this.src='https://api.dicebear.com/7.x/avataaars/svg?seed=<?php echo urlencode($suggestion['name']); ?>';" />
                     <div class="nymia-seller-identity">
                         <h4 class="nymia-seller-name"><?php echo esc_html($suggestion['name']); ?></h4>

@@ -77,13 +77,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['aanur_contact_nonce']
                         </div>
                     <?php endif; ?>
 
-                    <div style="display: grid; grid-template-columns: 1fr 340px; gap: 32px; align-items: start;">
+                    <div class="nymia-contact-grid">
                         <!-- Contact Form -->
-                        <div style="background: #15151c; border: 1px solid rgba(255,255,255,0.08); border-radius: 16px; padding: 32px;">
+                        <div class="nymia-contact-card" style="background: #15151c; border: 1px solid rgba(255,255,255,0.08); border-radius: 16px; padding: 32px;">
                             <form method="post" action="">
                                 <?php wp_nonce_field('aanur_contact_submit', 'aanur_contact_nonce'); ?>
 
-                                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 18px;">
+                                <div class="nymia-contact-row">
                                     <div>
                                         <label for="contact_name" style="display: block; font-size: 13px; font-weight: 600; color: rgba(255,255,255,0.8); margin-bottom: 6px;"><?php esc_html_e('Your Full Name *', 'nymia'); ?></label>
                                         <input type="text" id="contact_name" name="contact_name" value="<?php echo esc_attr($default_name); ?>" required style="width: 100%; background: #0f0f14; border: 1px solid rgba(255,255,255,0.12); border-radius: 8px; padding: 12px 14px; color: #fff; font-size: 14px; outline: none; box-sizing: border-box;" />
@@ -94,7 +94,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['aanur_contact_nonce']
                                     </div>
                                 </div>
 
-                                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 18px;">
+                                <div class="nymia-contact-row">
                                     <div>
                                         <label for="contact_subject" style="display: block; font-size: 13px; font-weight: 600; color: rgba(255,255,255,0.8); margin-bottom: 6px;"><?php esc_html_e('Inquiry Topic *', 'nymia'); ?></label>
                                         <select id="contact_subject" name="contact_subject" style="width: 100%; background: #0f0f14; border: 1px solid rgba(255,255,255,0.12); border-radius: 8px; padding: 12px 14px; color: #fff; font-size: 14px; outline: none; box-sizing: border-box;">
@@ -158,5 +158,34 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['aanur_contact_nonce']
         </div>
     </div>
 </div>
+
+<style>
+.nymia-contact-grid {
+    display: grid;
+    grid-template-columns: 1fr 340px;
+    gap: 32px;
+    align-items: start;
+}
+.nymia-contact-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 18px;
+}
+@media (max-width: 900px) {
+    .nymia-contact-grid {
+        grid-template-columns: 1fr;
+        gap: 24px;
+    }
+}
+@media (max-width: 600px) {
+    .nymia-contact-row {
+        grid-template-columns: 1fr;
+    }
+    .nymia-contact-card {
+        padding: 20px !important;
+    }
+}
+</style>
 
 <?php get_footer(); ?>

@@ -80,6 +80,9 @@ $services_url = home_url('/services/');
     }
 }
 @media (max-width: 480px) {
+    .nymia-hero-marketplace {
+        padding: 28px 18px !important;
+    }
     .nymia-hero-trust-strip {
         grid-template-columns: 1fr !important;
     }
@@ -115,7 +118,7 @@ $services_url = home_url('/services/');
                         <circle cx="11" cy="11" r="8"></circle>
                         <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
                     </svg>
-                    <input type="text" name="s" placeholder="<?php esc_attr_e('Search services (e.g. WordPress, Speed Optimization, UI/UX)...', 'nymia'); ?>" style="width: 100%; background: transparent; border: none; outline: none; color: #fff; font-size: 14px;" />
+                    <input type="text" name="q" placeholder="<?php esc_attr_e('Search services (e.g. WordPress, Speed Optimization, UI/UX)...', 'nymia'); ?>" style="width: 100%; background: transparent; border: none; outline: none; color: #fff; font-size: 14px;" />
                 </div>
                 <button type="submit" class="nymia-btn-gradient" style="padding: 12px 24px; border-radius: 8px; font-weight: 700; border: none; cursor: pointer; color: #fff; font-size: 14px; white-space: nowrap;">
                     <?php esc_html_e('Find Services', 'nymia'); ?>

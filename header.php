@@ -5,12 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5, user-scalable=yes">
     <link rel="profile" href="https://gmpg.org/xfn/11">
     
-    <!-- Preconnect & DNS-Prefetch for Performance -->
+    <!-- Preconnect & Preload Critical Assets for Performance -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="dns-prefetch" href="//fonts.googleapis.com">
     <link rel="dns-prefetch" href="//fonts.gstatic.com">
-    <link rel="dns-prefetch" href="//cdn.jsdelivr.net">
+    <link rel="preload" href="<?php echo esc_url(get_stylesheet_uri()); ?>" as="style">
+    <link rel="preload" href="<?php echo esc_url(get_template_directory_uri() . '/assets/images/nymia-logo.jpg'); ?>" as="image">
 
     <?php wp_head(); ?>
 </head>

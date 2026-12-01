@@ -32,12 +32,12 @@ if (is_page('messages') || is_page_template('page-messages.php') || (isset($_SER
                         if ($custom_logo_id && function_exists('wp_get_attachment_image_src')) {
                             $logo_img = wp_get_attachment_image_src($custom_logo_id, 'full');
                             if ($logo_img) {
-                                echo '<img src="' . esc_url($logo_img[0]) . '" alt="Aanur Logo" style="max-height: 42px; width: auto;" />';
+                                echo '<img src="' . esc_url($logo_img[0]) . '" alt="Aanur Logo" width="140" height="42" loading="lazy" style="max-height: 42px; width: auto;" />';
                             } else {
-                                echo '<img src="' . esc_url(get_template_directory_uri() . '/assets/images/nymia-logo.jpg') . '" alt="Aanur Logo" onerror="this.onerror=null; this.src=\'' . esc_url(get_template_directory_uri() . '/assets/images/dashboardLogo-Bt6G_8pS.png') . '\';" />';
+                                echo '<img src="' . esc_url(get_template_directory_uri() . '/assets/images/nymia-logo.jpg') . '" alt="Aanur Logo" width="140" height="42" loading="lazy" onerror="this.onerror=null; this.src=\'' . esc_url(get_template_directory_uri() . '/assets/images/dashboardLogo-Bt6G_8pS.png') . '\';" />';
                             }
                         } else {
-                            echo '<img src="' . esc_url(get_template_directory_uri() . '/assets/images/nymia-logo.jpg') . '" alt="Aanur Logo" onerror="this.onerror=null; this.src=\'' . esc_url(get_template_directory_uri() . '/assets/images/dashboardLogo-Bt6G_8pS.png') . '\';" />';
+                            echo '<img src="' . esc_url(get_template_directory_uri() . '/assets/images/nymia-logo.jpg') . '" alt="Aanur Logo" width="140" height="42" loading="lazy" onerror="this.onerror=null; this.src=\'' . esc_url(get_template_directory_uri() . '/assets/images/dashboardLogo-Bt6G_8pS.png') . '\';" />';
                         }
                         ?>
                     </a>

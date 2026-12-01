@@ -31,7 +31,8 @@ if (!empty($gig_slug) && class_exists('Nymia_Marketplace_Gigs')) {
 }
 
 if (!empty($single_gig)) {
-    get_template_part('template-parts/single-gig-view');
+    set_query_var('single_gig', $single_gig);
+    get_template_part('template-parts/single-gig-view', null, array('single_gig' => $single_gig));
     get_footer();
     return;
 }
@@ -171,7 +172,7 @@ $specialist_names = array('Ramzan Haral', 'Tofiqul', 'Ewservices', 'Tanzin', 'Ny
                                 <!-- Card Media / Banner -->
                                 <a href="<?php echo $gig_url; ?>" class="nymia-gig-card-media" style="<?php echo esc_attr($bg_style); ?>">
                                     <?php if (!empty($g['thumbnail_url'])): ?>
-                                        <img src="<?php echo esc_url($g['thumbnail_url']); ?>" alt="<?php echo esc_attr($g['title']); ?>" style="width:100%; height:100%; object-fit:cover; display:block;" loading="lazy" />
+                                        <img src="<?php echo esc_url($g['thumbnail_url']); ?>" alt="<?php echo esc_attr($g['title']); ?>" width="400" height="225" style="width:100%; height:100%; object-fit:cover; display:block;" loading="lazy" />
                                     <?php endif; ?>
                                     <div class="nymia-gig-card-media-overlay"></div>
                                     
@@ -199,7 +200,7 @@ $specialist_names = array('Ramzan Haral', 'Tofiqul', 'Ewservices', 'Tanzin', 'Ny
                                     <!-- Specialist Header Row -->
                                     <div class="nymia-gig-specialist-row">
                                         <div class="nymia-gig-specialist-info">
-                                            <img src="<?php echo esc_url($seller_avatar); ?>" class="nymia-gig-specialist-avatar" alt="<?php echo esc_attr($seller_name); ?>" />
+                                            <img src="<?php echo esc_url($seller_avatar); ?>" class="nymia-gig-specialist-avatar" alt="<?php echo esc_attr($seller_name); ?>" width="28" height="28" loading="lazy" />
                                             <span class="nymia-gig-specialist-name"><?php echo esc_html($seller_name); ?></span>
                                         </div>
                                         <span class="nymia-gig-specialist-level">Level 2 ◆◆</span>
@@ -1146,19 +1147,33 @@ document.addEventListener('DOMContentLoaded', function() {
     let maxPrice = null;
     let currentSort = 'default';
 
-    // Parse URL parameter ?category=... or ?vertical=...
+    // Parse URL parameters (?category=..., ?vertical=..., ?q=..., ?s=...)
     const urlParams = new URLSearchParams(window.location.search);
-    const initialCategory = (urlParams.get('category') || urlParams.get('vertical') || '').toLowerCase().trim();
+    const normalizeCat = str => (str || '').toLowerCase().replace(/[-_\/]+/g, ' ').replace(/\s+/g, ' ').trim();
+    const initialCategory = normalizeCat(urlParams.get('category') || urlParams.get('vertical') || '');
     if (initialCategory) {
+        let matchedPill = false;
         filterPills.forEach(pill => {
-            const pVert = pill.getAttribute('data-vertical').toLowerCase();
-            const pText = pill.textContent.toLowerCase();
-            if (pVert === initialCategory || pText.includes(initialCategory) || initialCategory.includes(pVert)) {
+            const pVertRaw = pill.getAttribute('data-vertical') || '';
+            const pVert = normalizeCat(pVertRaw);
+            const pText = normalizeCat(pill.textContent);
+            if (pVert && pVert !== 'all' && (pVert === initialCategory || pVert.includes(initialCategory) || initialCategory.includes(pVert) || pText.includes(initialCategory))) {
                 filterPills.forEach(p => p.classList.remove('active'));
                 pill.classList.add('active');
-                currentVertical = pill.getAttribute('data-vertical');
+                currentVertical = pVertRaw;
+                matchedPill = true;
             }
         });
+        if (!matchedPill && searchInput) {
+            searchInput.value = initialCategory;
+            searchQuery = initialCategory;
+        }
+    }
+
+    const initialSearch = (urlParams.get('q') || urlParams.get('s') || '').trim();
+    if (initialSearch && searchInput) {
+        searchInput.value = initialSearch;
+        searchQuery = initialSearch.toLowerCase();
     }
 
     // Filter & Sort Logic
@@ -1407,7 +1422,6 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     // Auto-open modal if URL contains ?gig=ID
-    const urlParams = new URLSearchParams(window.location.search);
     const targetGigId = urlParams.get('gig');
     if (targetGigId) {
         const targetCard = document.querySelector(`.nymia-gig-card[data-gig-id="${targetGigId}"]`);

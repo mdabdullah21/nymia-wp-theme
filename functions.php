@@ -11,7 +11,7 @@
  * - Dashboard data management
  * 
  * @package Nymia
- * @version 4.3.1
+ * @version 4.3.2
  */
 
 // ==========================================
@@ -22,7 +22,7 @@ if (!defined('ABSPATH')) {
 }
 
 if (!defined('NYMIA_THEME_VERSION')) {
-    define('NYMIA_THEME_VERSION', '4.3.1');
+    define('NYMIA_THEME_VERSION', '4.3.2');
 }
 
 /**
@@ -1267,14 +1267,16 @@ function nymia_scripts() {
     // LOAD FOLLOWERS SYSTEM JAVASCRIPT
     wp_enqueue_script('nymia-followers-script', get_template_directory_uri() . '/followers/js/followers.js', array('jquery'), NYMIA_THEME_VERSION, true);
     
-    // LOAD NOTIFICATIONS SYSTEM CSS
-    wp_enqueue_style('nymia-notifications-style', get_template_directory_uri() . '/notifications/css/notifications.css', array(), NYMIA_THEME_VERSION);
+    // LOAD NOTIFICATIONS SYSTEM CSS & JS (only for logged-in users)
+    if (is_user_logged_in()) {
+        wp_enqueue_style('nymia-notifications-style', get_template_directory_uri() . '/notifications/css/notifications.css', array(), NYMIA_THEME_VERSION);
+        wp_enqueue_script('nymia-notifications-script', get_template_directory_uri() . '/notifications/js/notifications.js', array('jquery'), NYMIA_THEME_VERSION, true);
+    }
     
-    // LOAD NOTIFICATIONS SYSTEM JAVASCRIPT
-    wp_enqueue_script('nymia-notifications-script', get_template_directory_uri() . '/notifications/js/notifications.js', array('jquery'), NYMIA_THEME_VERSION, true);
-    
-    // ZEGO UIKit Prebuilt (loaded on pages that use it)
-    wp_enqueue_script('nymia-zego-uikit', 'https://cdn.jsdelivr.net/npm/@zegocloud/zego-uikit-prebuilt/zego-uikit-prebuilt.js', array(), null, true);
+    // ZEGO UIKit Prebuilt (only loaded on streaming / audio / creator pages that use it)
+    if (is_page(array('live-audio', 'single-audio', 'create', 'audio')) || is_page_template(array('page-live-audio.php', 'page-single-audio.php', 'page-create.php', 'page-audio.php'))) {
+        wp_enqueue_script('nymia-zego-uikit', 'https://cdn.jsdelivr.net/npm/@zegocloud/zego-uikit-prebuilt/zego-uikit-prebuilt.js', array(), null, true);
+    }
     
     $current_user = wp_get_current_user();
     $current_user_id = get_current_user_id();
@@ -9656,18 +9658,23 @@ add_filter('document_title_parts', function($title_parts) {
         $site_name = 'Aanur';
     }
 
+    $req_path = trim(parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH), '/');
     if (is_front_page() || is_home()) {
         $title_parts['title'] = 'Hire Vetted Web & Design Freelancers | ' . $site_name . ' Marketplace';
         $title_parts['tagline'] = '';
+    } elseif ($req_path === 'help') {
+        $title_parts['title'] = 'Help Center & FAQ';
+    } elseif ($req_path === 'contact') {
+        $title_parts['title'] = 'Contact Us & Support';
     } elseif (is_page('services')) {
         $gig_slug = get_query_var('gig_slug');
         if (empty($gig_slug) && isset($_GET['gig'])) {
             $gig_slug = sanitize_title($_GET['gig']);
         }
-        if ($gig_slug && class_exists('Marketplace_Gigs')) {
-            $gig = Marketplace_Gigs::get_by_slug($gig_slug);
-            if ($gig) {
-                $title_parts['title'] = esc_html($gig->title) . ' | ' . $site_name;
+        if ($gig_slug && class_exists('Nymia_Marketplace_Gigs')) {
+            $gig = Nymia_Marketplace_Gigs::get_gig($gig_slug);
+            if (!empty($gig) && is_array($gig) && !empty($gig['title'])) {
+                $title_parts['title'] = wp_strip_all_tags($gig['title']);
             }
         }
     }
@@ -9675,6 +9682,37 @@ add_filter('document_title_parts', function($title_parts) {
 });
 
 // 4. On-Page SEO Fallback, Social Tags & Robots Directives
+add_filter('wp_robots', function($robots) {
+    $req_path = trim(parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH), '/');
+    $is_virtual_public = in_array($req_path, array('help', 'contact'), true);
+    if ($is_virtual_public) {
+        return $robots;
+    }
+
+    $private_slugs = array(
+        'earnings', 'create', 'profile', 'messages', 'checkout', 'privacy',
+        'verify-email', 'page-login', 'login', 'client-portal', 
+        'rep-dashboard', 'admin-dashboard', 'single-audio', 'single-ebook', 'single-post'
+    );
+
+    $is_private = false;
+    if (is_page($private_slugs) || is_404() || is_search() || is_singular(array('audio', 'ebook', 'nymia_social_post'))) {
+        $is_private = true;
+    }
+    // Also catch custom login slug in REQUEST_URI
+    if (in_array($req_path, $private_slugs, true)) {
+        $is_private = true;
+    }
+
+    if ($is_private) {
+        $robots = array(
+            'noindex'  => true,
+            'nofollow' => true,
+        );
+    }
+    return $robots;
+}, 99);
+
 add_action('wp_head', 'aanur_marketplace_seo_meta', 1);
 function aanur_marketplace_seo_meta() {
     $site_name = get_bloginfo('name');
@@ -9682,42 +9720,31 @@ function aanur_marketplace_seo_meta() {
         $site_name = 'Aanur';
     }
 
-    // A. Robots NoIndex for Private / App Pages
-    $private_slugs = array(
-        'earnings', 'create', 'profile', 'messages', 'checkout', 
-        'verify-email', 'page-login', 'login', 'client-portal', 
-        'rep-dashboard', 'admin-dashboard', 'single-audio', 'single-ebook', 'single-post'
-    );
-    
-    $is_private = false;
-    if (is_page($private_slugs) || is_404() || is_search()) {
-        $is_private = true;
-    }
-    if (is_singular(array('audio', 'ebook', 'nymia_social_post'))) {
-        $is_private = true;
-    }
-
-    if ($is_private) {
-        echo '<meta name="robots" content="noindex, nofollow" />' . "\n";
-    }
+    $req_path = trim(parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH), '/');
 
     // B. Customizer Site Icon / Favicon fallback
     if (!has_site_icon()) {
-        $favicon = get_template_directory_uri() . '/favicon.ico';
+        $favicon = get_template_directory_uri() . '/assets/images/nymia-logo.jpg';
+        if (has_custom_logo()) {
+            $logo_src_icon = wp_get_attachment_image_src(get_theme_mod('custom_logo'), 'full');
+            if (!empty($logo_src_icon[0])) {
+                $favicon = $logo_src_icon[0];
+            }
+        }
         echo '<link rel="icon" href="' . esc_url($favicon) . '" sizes="any" />' . "\n";
     }
 
     // C. SEO Fallback when no third-party SEO plugin is active
     if (!defined('WPSEO_VERSION') && !class_exists('RankMath') && !defined('AIOSEO_VERSION')) {
         $site_desc = get_bloginfo('description');
-        if (empty($site_desc)) {
-            $site_desc = 'Hire vetted freelance developers, designers, and Shopify experts with secure escrow protection on ' . $site_name . '.';
+        if (empty($site_desc) || stripos($site_desc, 'Just another WordPress') !== false) {
+            $site_desc = 'Hire vetted freelance web developers, UI/UX designers, and Shopify experts with 3-tier pricing and 100% escrow protection on ' . $site_name . '.';
         }
 
         $page_title = wp_get_document_title();
         $meta_desc = $site_desc;
         $canonical_url = home_url(add_query_arg(array(), $GLOBALS['wp']->request ?? ''));
-        $og_image = get_template_directory_uri() . '/assets/images/og-default.jpg';
+        $og_image = get_template_directory_uri() . '/assets/images/nymia-logo.jpg';
 
         if (has_custom_logo()) {
             $logo_id = get_theme_mod('custom_logo');
@@ -9727,13 +9754,41 @@ function aanur_marketplace_seo_meta() {
             }
         }
 
-        if (is_singular()) {
+        if ($req_path === 'help') {
+            $canonical_url = home_url('/help/');
+            $meta_desc = 'Find answers to frequently asked questions regarding escrow buyer protection, ordering gigs, revisions, and account security on ' . $site_name . '.';
+        } elseif ($req_path === 'contact') {
+            $canonical_url = home_url('/contact/');
+            $meta_desc = 'Contact ' . $site_name . ' support for questions about orders, escrow milestones, or dispute resolution.';
+        } elseif (is_front_page() || is_home()) {
+            $canonical_url = home_url('/');
+            $meta_desc = $site_desc;
+        } elseif (is_page('services')) {
+            $gig_slug = get_query_var('gig_slug') ?: (isset($_GET['gig']) ? sanitize_title($_GET['gig']) : '');
+            if ($gig_slug && class_exists('Nymia_Marketplace_Gigs')) {
+                $gig = Nymia_Marketplace_Gigs::get_gig($gig_slug);
+                if (!empty($gig) && is_array($gig)) {
+                    $page_title = wp_strip_all_tags($gig['title']) . ' | ' . $site_name;
+                    if (!empty($gig['description'])) {
+                        $meta_desc = wp_trim_words(wp_strip_all_tags($gig['description']), 28, '...');
+                    }
+                    $canonical_url = home_url('/services/' . ($gig['slug'] ?? $gig_slug) . '/');
+                    if (!empty($gig['thumbnail_url'])) {
+                        $og_image = $gig['thumbnail_url'];
+                    }
+                }
+            } else {
+                $canonical_url = home_url('/services/');
+                $meta_desc = 'Browse vetted freelance services across WordPress, Web Development, UI/UX Design, Shopify, SEO and more on ' . $site_name . '.';
+            }
+        } elseif (is_singular()) {
             global $post;
             if ($post) {
                 if (!empty($post->post_excerpt)) {
                     $meta_desc = wp_strip_all_tags($post->post_excerpt);
                 } elseif (!empty($post->post_content)) {
-                    $meta_desc = wp_trim_words(wp_strip_all_tags($post->post_content), 28, '...');
+                    $cleaned_content = str_ireplace('Nymia', $site_name, wp_strip_all_tags($post->post_content));
+                    $meta_desc = wp_trim_words($cleaned_content, 28, '...');
                 }
                 if (has_post_thumbnail($post->ID)) {
                     $thumb = wp_get_attachment_image_src(get_post_thumbnail_id($post->ID), 'large');
@@ -9742,21 +9797,6 @@ function aanur_marketplace_seo_meta() {
                     }
                 }
                 $canonical_url = get_permalink($post->ID);
-            }
-        } elseif (is_page('services')) {
-            $gig_slug = get_query_var('gig_slug') ?: (isset($_GET['gig']) ? sanitize_title($_GET['gig']) : '');
-            if ($gig_slug && class_exists('Marketplace_Gigs')) {
-                $gig = Marketplace_Gigs::get_by_slug($gig_slug);
-                if ($gig) {
-                    $page_title = esc_html($gig->title) . ' | ' . $site_name;
-                    if (!empty($gig->description)) {
-                        $meta_desc = wp_trim_words(wp_strip_all_tags($gig->description), 28, '...');
-                    }
-                    $canonical_url = home_url('/services/' . $gig->slug . '/');
-                    if (!empty($gig->thumbnail_url)) {
-                        $og_image = $gig->thumbnail_url;
-                    }
-                }
             }
         }
 
@@ -9815,7 +9855,7 @@ add_filter('wp_sitemaps_add_provider', function($provider, $name) {
 add_filter('wp_sitemaps_posts_query_args', function($args, $post_type) {
     if ($post_type === 'page') {
         $private_slugs = array(
-            'earnings', 'create', 'profile', 'messages', 'checkout', 
+            'earnings', 'create', 'profile', 'messages', 'checkout', 'privacy',
             'verify-email', 'page-login', 'login', 'client-portal', 
             'rep-dashboard', 'admin-dashboard', 'single-audio', 'single-ebook', 'single-post'
         );
@@ -9857,11 +9897,6 @@ add_filter('script_loader_tag', function($tag, $handle, $src) {
  * 7. DYNAMIC URL ROUTING & REQUEST RESOLVER
  * Resolves /services/<slug>/, /login/, /help/, and /contact/ seamlessly without requiring manual permalink flush.
  */
-add_filter('query_vars', function($vars) {
-    $vars[] = 'gig_slug';
-    return $vars;
-});
-
 add_action('parse_request', function($wp) {
     if (!isset($wp->request)) {
         return;
@@ -9885,7 +9920,7 @@ add_action('parse_request', function($wp) {
         }
     }
 
-    // 3. Dedicated Help & Contact Routes
+    // 3. Dedicated Help & Contact Routes (when DB page doesn't exist yet)
     if ($request === 'help' && !get_page_by_path('help')) {
         $wp->query_vars['pagename'] = 'help';
     }
@@ -9894,18 +9929,38 @@ add_action('parse_request', function($wp) {
     }
 });
 
+add_filter('pre_handle_404', function($preempt, $wp_query) {
+    $request_uri = trim(parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH), '/');
+    if (in_array($request_uri, array('help', 'contact'), true)) {
+        $wp_query->is_404 = false;
+        $wp_query->is_page = true;
+        return true;
+    }
+    return $preempt;
+}, 10, 2);
+
 add_filter('template_include', function($template) {
-    // If request was for /help and no post exists in DB, render page-help.php
+    global $wp_query;
     $request_uri = trim(parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH), '/');
     if ($request_uri === 'help') {
         $help_file = get_template_directory() . '/page-help.php';
         if (file_exists($help_file)) {
+            status_header(200);
+            if ($wp_query) {
+                $wp_query->is_404 = false;
+                $wp_query->is_page = true;
+            }
             return $help_file;
         }
     }
     if ($request_uri === 'contact') {
         $contact_file = get_template_directory() . '/page-contact.php';
         if (file_exists($contact_file)) {
+            status_header(200);
+            if ($wp_query) {
+                $wp_query->is_404 = false;
+                $wp_query->is_page = true;
+            }
             return $contact_file;
         }
     }

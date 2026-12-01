@@ -21,7 +21,10 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-$gig = $single_gig;
+$gig = !empty($args['single_gig']) ? $args['single_gig'] : get_query_var('single_gig', null);
+if (empty($gig) || !is_array($gig)) {
+    return;
+}
 $stats = $gig['stats'] ?? (class_exists('Nymia_Marketplace_Gigs') ? Nymia_Marketplace_Gigs::get_gig_stats($gig['id']) : array('orders' => 24, 'reviews' => 18, 'rating' => '5.0'));
 $rating = (float) ($stats['rating'] ?? 5.0);
 $review_count = (int) ($stats['reviews'] ?? 18);
@@ -436,7 +439,7 @@ $schema = array(
                             <!-- Seller Card -->
                             <div class="nymia-gig-seller-card">
                                 <div class="nymia-seller-left">
-                                    <img src="<?php echo esc_url($seller_avatar); ?>" class="nymia-seller-avatar" alt="<?php echo esc_attr($seller_name); ?>" />
+                                    <img src="<?php echo esc_url($seller_avatar); ?>" class="nymia-seller-avatar" alt="<?php echo esc_attr($seller_name); ?>" width="48" height="48" loading="lazy" />
                                     <div>
                                         <div style="display: flex; align-items: center; gap: 8px;">
                                             <h3 style="margin: 0; font-size: 16px; font-weight: 700; color: #fff;"><?php echo esc_html($seller_name); ?></h3>
@@ -504,7 +507,7 @@ $schema = array(
                                                 <div style="color: #f59e0b; font-size: 13px; font-weight: 700;">★ 5.0</div>
                                             </div>
                                             <p style="margin: 0 0 10px 0; font-size: 13px; color: rgba(255,255,255,0.8); line-height: 1.5;">
-                                                "<?php echo esc_html($rev['review_text']); ?>"
+                                                "<?php echo esc_html(wp_strip_all_tags(!empty($rev['public_review']) ? $rev['public_review'] : ($rev['review_text'] ?? ''))); ?>"
                                             </p>
                                             <div style="display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: rgba(255,255,255,0.5);">
                                                 <span><?php echo esc_html($rev['review_date'] ?? 'Recent'); ?></span>

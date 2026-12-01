@@ -34,7 +34,7 @@ get_header(); ?>
 
                     <!-- Search Box -->
                     <form role="search" method="get" action="<?php echo esc_url(home_url('/services/')); ?>" style="max-width: 480px; margin: 0 auto 36px auto; display: flex; gap: 10px; background: #0f0f14; border: 1px solid rgba(255,255,255,0.16); border-radius: 12px; padding: 6px 8px 6px 16px;">
-                        <input type="search" name="s" placeholder="<?php esc_attr_e('Search services, gigs, or topics...', 'nymia'); ?>" style="flex: 1; background: transparent; border: none; outline: none; color: #fff; font-size: 14px;" />
+                        <input type="search" name="q" placeholder="<?php esc_attr_e('Search services, gigs, or topics...', 'nymia'); ?>" style="flex: 1; background: transparent; border: none; outline: none; color: #fff; font-size: 14px;" />
                         <button type="submit" class="nymia-btn-gradient" style="border: none; padding: 12px 20px; border-radius: 8px; font-weight: 700; font-size: 14px; color: #fff; cursor: pointer; white-space: nowrap;">
                             <?php esc_html_e('Search', 'nymia'); ?>
                         </button>

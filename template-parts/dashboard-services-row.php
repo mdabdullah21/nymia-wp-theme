@@ -152,7 +152,7 @@ $services_page_url = home_url('/services/');
                 <!-- 16:9 Banner Media -->
                 <a href="<?php echo $gig_url; ?>" class="nymia-gig-card-media" style="<?php echo esc_attr($bg_style); ?>">
                     <?php if (!empty($g['thumbnail_url'])): ?>
-                        <img src="<?php echo esc_url($g['thumbnail_url']); ?>" alt="<?php echo esc_attr($g['title']); ?>" style="width:100%; height:100%; object-fit:cover; display:block;" loading="lazy" />
+                        <img src="<?php echo esc_url($g['thumbnail_url']); ?>" alt="<?php echo esc_attr($g['title']); ?>" width="400" height="225" style="width:100%; height:100%; object-fit:cover; display:block;" loading="lazy" />
                     <?php endif; ?>
                     <div class="nymia-gig-card-media-overlay"></div>
                     
@@ -180,7 +180,7 @@ $services_page_url = home_url('/services/');
                     <!-- Specialist Header Row -->
                     <div class="nymia-gig-specialist-row">
                         <div class="nymia-gig-specialist-info">
-                            <img src="<?php echo esc_url($seller_avatar); ?>" class="nymia-gig-specialist-avatar" alt="<?php echo esc_attr($seller_name); ?>" />
+                            <img src="<?php echo esc_url($seller_avatar); ?>" class="nymia-gig-specialist-avatar" alt="<?php echo esc_attr($seller_name); ?>" width="28" height="28" loading="lazy" />
                             <span class="nymia-gig-specialist-name"><?php echo esc_html($seller_name); ?></span>
                         </div>
                         <span class="nymia-gig-specialist-level">Level 2 ◆◆</span>
@@ -725,16 +725,9 @@ $services_page_url = home_url('/services/');
         justify-content: center;
         box-sizing: border-box;
     }
-    .nymia-dash-gigs-grid {
-        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)) !important;
-        gap: 16px !important;
-    }
 }
 
 @media (max-width: 480px) {
-    .nymia-dash-gigs-grid {
-        grid-template-columns: 1fr !important;
-    }
     .nymia-modal-actions {
         flex-direction: column;
     }
