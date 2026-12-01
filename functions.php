@@ -11,7 +11,7 @@
  * - Dashboard data management
  * 
  * @package Nymia
- * @version 4.3.6
+ * @version 4.3.7
  */
 
 // ==========================================
@@ -22,7 +22,7 @@ if (!defined('ABSPATH')) {
 }
 
 if (!defined('NYMIA_THEME_VERSION')) {
-    define('NYMIA_THEME_VERSION', '4.3.6');
+    define('NYMIA_THEME_VERSION', '4.3.7');
 }
 
 /**
@@ -10040,9 +10040,15 @@ add_action('init', function() {
             public function get_url_list($page_num, $object_subtype = '') {
                 $urls = array();
                 if ((int) $page_num === 1) {
-                    $urls[] = array('loc' => home_url('/services/'));
-                    $urls[] = array('loc' => home_url('/help/'));
-                    $urls[] = array('loc' => home_url('/contact/'));
+                    if (!get_page_by_path('services')) {
+                        $urls[] = array('loc' => home_url('/services/'));
+                    }
+                    if (!get_page_by_path('help')) {
+                        $urls[] = array('loc' => home_url('/help/'));
+                    }
+                    if (!get_page_by_path('contact')) {
+                        $urls[] = array('loc' => home_url('/contact/'));
+                    }
                     if (class_exists('Nymia_Marketplace_Gigs')) {
                         $gigs = Nymia_Marketplace_Gigs::get_all_gigs();
                         foreach ($gigs as $g) {

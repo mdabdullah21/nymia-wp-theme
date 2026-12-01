@@ -1,6 +1,6 @@
 <?php
 /**
- * Template Name: Nymia Messages
+ * Template Name: Aanur Messages
  * Description: 3-Column Safety Chat Workspace with First-Message Pre-Chat Onboarding
  *
  * @package Nymia_Marketplace
