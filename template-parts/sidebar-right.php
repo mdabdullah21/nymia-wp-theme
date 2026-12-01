@@ -203,7 +203,7 @@ $current_user_id = $current_user ? $current_user->ID : 0;
             $follow_class = $is_following ? 'following' : '';
             $cover_img = !empty($suggestion['image']) ? $suggestion['image'] : '';
             $cover_grad = !empty($suggestion['gradient']) ? $suggestion['gradient'] : 'linear-gradient(135deg, #1f1d2b 0%, #16151f 100%)';
-            $local_avatar_fallback = get_template_directory_uri() . '/assets/images/nymia-logo.jpg';
+            $local_avatar_fallback = get_template_directory_uri() . '/assets/images/favicon.svg';
         ?>
         <a href="<?php echo esc_url($target_url); ?>" class="nymia-top-seller-card">
             <!-- Top Cover Photo Banner / Brand Gradient -->

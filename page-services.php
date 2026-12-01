@@ -160,7 +160,7 @@ $services_url = home_url('/services/');
                                 ? 'background-image: url(' . esc_url($g['thumbnail_url']) . ');' 
                                 : 'background: ' . ($vertical_gradients[$g['vertical']] ?? 'linear-gradient(135deg, #1e1e24 0%, #2b2b36 100%)') . ';';
                             
-                            $specialist = function_exists('nymia_get_gig_specialist') ? nymia_get_gig_specialist($g) : array('name' => 'Aanur Studio', 'level' => 'Vetted Agency', 'avatar' => get_template_directory_uri() . '/assets/images/nymia-logo.jpg');
+                            $specialist = function_exists('nymia_get_gig_specialist') ? nymia_get_gig_specialist($g) : array('name' => 'Aanur Studio', 'level' => 'Vetted Agency', 'avatar' => get_template_directory_uri() . '/assets/images/favicon.svg');
                             $seller_name = $specialist['name'];
                             $seller_level = $specialist['level'];
                             $seller_avatar = $specialist['avatar'];

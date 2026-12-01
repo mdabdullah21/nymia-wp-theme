@@ -39,7 +39,7 @@ wp_enqueue_script('nymia-marketplace-chat', get_template_directory_uri() . '/ass
             if ($custom_logo_id && ($logo_img = wp_get_attachment_image_src($custom_logo_id, 'full'))): ?>
                 <img src="<?php echo esc_url($logo_img[0]); ?>" alt="<?php echo esc_attr($site_name); ?>" style="max-height: 28px; width: auto;" />
             <?php else: ?>
-                <span style="background:var(--nm-accent-primary); width:28px; height:28px; border-radius:6px; display:inline-flex; align-items:center; justify-content:center; font-weight:800; font-size:14px; color:#fff;"><?php echo esc_html($first_letter); ?></span>
+                <img src="<?php echo esc_url(get_template_directory_uri() . '/assets/images/favicon.svg'); ?>" alt="<?php echo esc_attr($site_name); ?>" style="width: 28px; height: 28px; border-radius: 6px; display: block;" />
             <?php endif; ?>
             <span><?php echo esc_html($site_name); ?> Marketplace</span>
         </a>

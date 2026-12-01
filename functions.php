@@ -11,7 +11,7 @@
  * - Dashboard data management
  * 
  * @package Nymia
- * @version 4.3.3
+ * @version 4.3.4
  */
 
 // ==========================================
@@ -22,7 +22,7 @@ if (!defined('ABSPATH')) {
 }
 
 if (!defined('NYMIA_THEME_VERSION')) {
-    define('NYMIA_THEME_VERSION', '4.3.3');
+    define('NYMIA_THEME_VERSION', '4.3.4');
 }
 
 /**
@@ -5469,7 +5469,7 @@ function nymia_get_gig_specialist($gig = array()) {
     if (empty($site_name) || $site_name === 'WordPress' || $site_name === 'Dashboard') {
         $site_name = 'Aanur';
     }
-    $brand_avatar = get_template_directory_uri() . '/assets/images/nymia-logo.jpg';
+    $brand_avatar = get_template_directory_uri() . '/assets/images/favicon.svg';
     if (has_custom_logo()) {
         $logo_src = wp_get_attachment_image_src(get_theme_mod('custom_logo'), 'thumbnail');
         if (!empty($logo_src[0])) {
@@ -9786,14 +9786,18 @@ function aanur_marketplace_seo_meta() {
 
     // B. Customizer Site Icon / Favicon fallback
     if (!has_site_icon()) {
-        $favicon = get_template_directory_uri() . '/assets/images/nymia-logo.jpg';
+        $favicon_svg = get_template_directory_uri() . '/assets/images/favicon.svg';
         if (has_custom_logo()) {
             $logo_src_icon = wp_get_attachment_image_src(get_theme_mod('custom_logo'), 'full');
             if (!empty($logo_src_icon[0])) {
-                $favicon = $logo_src_icon[0];
+                echo '<link rel="icon" href="' . esc_url($logo_src_icon[0]) . '" sizes="any" />' . "\n";
+            } else {
+                echo '<link rel="icon" type="image/svg+xml" href="' . esc_url($favicon_svg) . '" />' . "\n";
             }
+        } else {
+            echo '<link rel="icon" type="image/svg+xml" href="' . esc_url($favicon_svg) . '" />' . "\n";
+            echo '<link rel="apple-touch-icon" href="' . esc_url($favicon_svg) . '" />' . "\n";
         }
-        echo '<link rel="icon" href="' . esc_url($favicon) . '" sizes="any" />' . "\n";
     }
 
     // C. SEO Fallback when no third-party SEO plugin is active
@@ -9806,7 +9810,7 @@ function aanur_marketplace_seo_meta() {
         $page_title = wp_get_document_title();
         $meta_desc = $site_desc;
         $canonical_url = home_url(add_query_arg(array(), $GLOBALS['wp']->request ?? ''));
-        $og_image = get_template_directory_uri() . '/assets/images/nymia-logo.jpg';
+        $og_image = get_template_directory_uri() . '/assets/images/aanur-og-default.png';
 
         if (has_custom_logo()) {
             $logo_id = get_theme_mod('custom_logo');

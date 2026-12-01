@@ -30,10 +30,10 @@
                 if ($logo_img) {
                     echo '<img src="' . esc_url($logo_img[0]) . '" alt="Aanur Logo" style="max-height: 40px; width: auto;" />';
                 } else {
-                    echo '<img src="' . esc_url(get_template_directory_uri() . '/assets/images/nymia-logo.jpg') . '" alt="Aanur Logo" onerror="this.onerror=null; this.src=\'' . esc_url(get_template_directory_uri() . '/assets/images/dashboardLogo-Bt6G_8pS.png') . '\';" />';
+                    echo '<img src="' . esc_url(get_template_directory_uri() . '/assets/images/aanur-logo.svg') . '" alt="Aanur Logo" style="max-height: 40px; width: auto;" />';
                 }
             } else {
-                echo '<img src="' . esc_url(get_template_directory_uri() . '/assets/images/nymia-logo.jpg') . '" alt="Aanur Logo" onerror="this.onerror=null; this.src=\'' . esc_url(get_template_directory_uri() . '/assets/images/dashboardLogo-Bt6G_8pS.png') . '\';" />';
+                echo '<img src="' . esc_url(get_template_directory_uri() . '/assets/images/aanur-logo.svg') . '" alt="Aanur Logo" style="max-height: 40px; width: auto;" />';
             }
             ?>
         </a>

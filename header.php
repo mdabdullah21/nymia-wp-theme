@@ -11,7 +11,7 @@
     <link rel="dns-prefetch" href="//fonts.googleapis.com">
     <link rel="dns-prefetch" href="//fonts.gstatic.com">
     <link rel="preload" href="<?php echo esc_url(get_stylesheet_uri()); ?>" as="style">
-    <link rel="preload" href="<?php echo esc_url(get_template_directory_uri() . '/assets/images/nymia-logo.jpg'); ?>" as="image">
+    <link rel="preload" href="<?php echo esc_url(get_template_directory_uri() . '/assets/images/aanur-logo.svg'); ?>" as="image" type="image/svg+xml">
 
     <?php wp_head(); ?>
 </head>

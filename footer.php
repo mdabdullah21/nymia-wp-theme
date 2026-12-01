@@ -34,10 +34,10 @@ if (is_page('messages') || is_page_template('page-messages.php') || (isset($_SER
                             if ($logo_img) {
                                 echo '<img src="' . esc_url($logo_img[0]) . '" alt="Aanur Logo" width="140" height="42" loading="lazy" style="max-height: 42px; width: auto;" />';
                             } else {
-                                echo '<img src="' . esc_url(get_template_directory_uri() . '/assets/images/nymia-logo.jpg') . '" alt="Aanur Logo" width="140" height="42" loading="lazy" onerror="this.onerror=null; this.src=\'' . esc_url(get_template_directory_uri() . '/assets/images/dashboardLogo-Bt6G_8pS.png') . '\';" />';
+                                echo '<img src="' . esc_url(get_template_directory_uri() . '/assets/images/aanur-logo.svg') . '" alt="Aanur Logo" width="190" height="42" loading="lazy" style="max-height: 42px; width: auto;" />';
                             }
                         } else {
-                            echo '<img src="' . esc_url(get_template_directory_uri() . '/assets/images/nymia-logo.jpg') . '" alt="Aanur Logo" width="140" height="42" loading="lazy" onerror="this.onerror=null; this.src=\'' . esc_url(get_template_directory_uri() . '/assets/images/dashboardLogo-Bt6G_8pS.png') . '\';" />';
+                            echo '<img src="' . esc_url(get_template_directory_uri() . '/assets/images/aanur-logo.svg') . '" alt="Aanur Logo" width="190" height="42" loading="lazy" style="max-height: 42px; width: auto;" />';
                         }
                         ?>
                     </a>

@@ -4,7 +4,7 @@ Theme URI: https://nymia.io
 Author: Nymia Team
 Author URI: https://nymia.io
 Description: A modern WordPress theme for digital services, gigs, and creative marketplace with dashboard functionality
-Version: 4.3.3
+Version: 4.3.4
 Requires at least: 6.0
 Tested up to: 6.7
 Requires PHP: 7.4
@@ -13056,4 +13056,113 @@ body.page-template-page-login .nymia-footer {
     .nymia-hero-tags-row {
         gap: 6px !important;
     }
+}
+
+/* =========================================================================
+   TREXALAB-INSPIRED TACTILE GLASS SHADOW SYSTEM (Buttons & Boxes)
+   Applies crisp inner top-lit highlights + multi-layered dark depth shadows
+   across primary/secondary buttons, service cards, review cards & boxes.
+   ========================================================================= */
+
+/* 1. Primary CTA Buttons (Inner Top Glow + Crisp Elevation Drop Shadow) */
+.nymia-btn-gradient,
+.nymia-modal-btn-order,
+.nymia-tier-order-btn,
+.nymia-submit-button,
+.nymia-btn-post-gig,
+.nymia-btn-primary,
+.nymia-hero-search-form button[type="submit"],
+.nymia-404-container button[type="submit"] {
+    box-shadow: inset 0px 4px 16px 0px rgba(255, 255, 255, 0.25), 0px 2px 8px 0px rgba(0, 0, 0, 0.26) !important;
+    transition: transform 0.2s ease, box-shadow 0.25s ease, filter 0.2s ease !important;
+}
+
+.nymia-btn-gradient:hover,
+.nymia-modal-btn-order:hover,
+.nymia-tier-order-btn:hover,
+.nymia-submit-button:hover,
+.nymia-btn-post-gig:hover,
+.nymia-btn-primary:hover,
+.nymia-hero-search-form button[type="submit"]:hover,
+.nymia-404-container button[type="submit"]:hover {
+    box-shadow: inset 0px 4px 18px 0px rgba(255, 255, 255, 0.34), 0px 8px 22px 0px rgba(217, 67, 18, 0.36), 0px 4px 10px 0px rgba(0, 0, 0, 0.4) !important;
+    transform: translateY(-2px);
+}
+
+.nymia-btn-gradient:active,
+.nymia-modal-btn-order:active,
+.nymia-tier-order-btn:active,
+.nymia-submit-button:active {
+    transform: translateY(0);
+    box-shadow: inset 0px 2px 8px 0px rgba(255, 255, 255, 0.18), 0px 1px 4px 0px rgba(0, 0, 0, 0.32) !important;
+}
+
+/* 2. Secondary Buttons, Pills, Tags & Controls (Crisp Edge + Tactile Shadow) */
+.nymia-filter-btn,
+.nymia-gig-pill,
+.nymia-dash-services-viewall-btn,
+.nymia-seller-btn-link,
+.nymia-slider-arrow,
+.nymia-tier-contact-btn,
+.nymia-modal-btn-chat,
+.nymia-modal-btn-full,
+.nymia-social-icon,
+.nymia-nav-item.active,
+.nymia-btn-outline,
+.nymia-open-proof-modal:not(.nymia-review-name-btn),
+.nymia-hero-tags-row a,
+.nymia-gig-sort-select,
+.nymia-gig-price-filter {
+    box-shadow: inset 0px 2px 10px 0px rgba(255, 255, 255, 0.08), 0px 2px 6px 0px rgba(0, 0, 0, 0.26) !important;
+    transition: transform 0.2s ease, box-shadow 0.25s ease, border-color 0.2s ease, background-color 0.2s ease !important;
+}
+
+.nymia-filter-btn:hover,
+.nymia-gig-pill:hover,
+.nymia-gig-pill.active,
+.nymia-dash-services-viewall-btn:hover,
+.nymia-slider-arrow:hover,
+.nymia-tier-contact-btn:hover,
+.nymia-modal-btn-chat:hover,
+.nymia-modal-btn-full:hover,
+.nymia-social-icon:hover,
+.nymia-open-proof-modal:not(.nymia-review-name-btn):hover,
+.nymia-hero-tags-row a:hover {
+    box-shadow: inset 0px 4px 14px 0px rgba(255, 255, 255, 0.2), 0px 4px 12px 0px rgba(0, 0, 0, 0.36) !important;
+}
+
+.nymia-review-name-btn {
+    box-shadow: none !important;
+}
+
+/* 3. Cards, Service Boxes, Review Cards & Feature Containers */
+.nymia-gig-card,
+.nymia-dash-gig-card,
+.nymia-review-card,
+.nymia-top-seller-card,
+.nymia-landing-cat-card,
+.nymia-hero-marketplace,
+.nymia-gigs-hero,
+.nymia-gigs-controls-bar,
+.nymia-single-gig-card,
+.nymia-pricing-card,
+.nymia-gig-seller-card,
+.nymia-faq-item,
+.faq-box,
+.nymia-contact-card,
+.nymia-404-container,
+.nymia-login-container,
+.nymia-how-grid > div,
+.nymia-hero-search-form {
+    box-shadow: inset 0px 4px 16px 0px rgba(255, 255, 255, 0.06), inset 0px 1px 0px 0px rgba(255, 255, 255, 0.1), 0px 4px 16px 0px rgba(0, 0, 0, 0.38), 0px 2px 8px 0px rgba(0, 0, 0, 0.26) !important;
+}
+
+/* Interactive Box Hover Lift */
+.nymia-gig-card:hover,
+.nymia-dash-gig-card:hover,
+.nymia-review-card:hover,
+.nymia-top-seller-card:hover,
+.nymia-landing-cat-card:hover,
+.nymia-how-grid > div:hover {
+    box-shadow: inset 0px 4px 18px 0px rgba(255, 255, 255, 0.12), inset 0px 1px 0px 0px rgba(255, 138, 101, 0.28), 0px 14px 30px -4px rgba(0, 0, 0, 0.6), 0px 4px 14px 0px rgba(217, 67, 18, 0.18) !important;
 }

@@ -38,7 +38,7 @@ $prem  = $tiers['premium'] ?? array('name' => 'Premium Enterprise', 'price' => 5
 $faqs = $gig['faqs'] ?? array();
 
 // Seller info (synced 1:1 with cards)
-$specialist = function_exists('nymia_get_gig_specialist') ? nymia_get_gig_specialist($gig) : array('name' => 'Aanur Studio', 'level' => 'Vetted Agency', 'avatar' => get_template_directory_uri() . '/assets/images/nymia-logo.jpg');
+$specialist = function_exists('nymia_get_gig_specialist') ? nymia_get_gig_specialist($gig) : array('name' => 'Aanur Studio', 'level' => 'Vetted Agency', 'avatar' => get_template_directory_uri() . '/assets/images/favicon.svg');
 $seller_name = $specialist['name'];
 $seller_level = $specialist['level'];
 $seller_avatar = $specialist['avatar'];

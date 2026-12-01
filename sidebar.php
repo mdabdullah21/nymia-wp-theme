@@ -12,14 +12,14 @@
             $custom_logo_id = get_theme_mod('custom_logo');
             if ($custom_logo_id && function_exists('wp_get_attachment_image_src')) {
                 $logo_img = wp_get_attachment_image_src($custom_logo_id, 'full');
-                if ($logo_img) {
-                    echo '<img src="' . esc_url($logo_img[0]) . '" alt="Aanur Logo" style="max-height: 40px; width: auto;" />';
-                } else {
-                    echo '<img src="' . esc_url(get_template_directory_uri() . '/assets/images/nymia-logo.jpg') . '" alt="Aanur Logo" onerror="this.onerror=null; this.src=\'' . esc_url(get_template_directory_uri() . '/assets/images/dashboardLogo-Bt6G_8pS.png') . '\';" />';
-                }
-            } else {
-                echo '<img src="' . esc_url(get_template_directory_uri() . '/assets/images/nymia-logo.jpg') . '" alt="Aanur Logo" onerror="this.onerror=null; this.src=\'' . esc_url(get_template_directory_uri() . '/assets/images/dashboardLogo-Bt6G_8pS.png') . '\';" />';
-            }
+                            if ($logo_img) {
+                                echo '<img src="' . esc_url($logo_img[0]) . '" alt="Aanur Logo" style="max-height: 40px; width: auto;" />';
+                            } else {
+                                echo '<img src="' . esc_url(get_template_directory_uri() . '/assets/images/aanur-logo.svg') . '" alt="Aanur Logo" style="max-height: 40px; width: auto;" />';
+                            }
+                        } else {
+                            echo '<img src="' . esc_url(get_template_directory_uri() . '/assets/images/aanur-logo.svg') . '" alt="Aanur Logo" style="max-height: 40px; width: auto;" />';
+                        }
             ?>
         </a>
     </div>

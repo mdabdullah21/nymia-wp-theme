@@ -64,10 +64,10 @@ $is_creator_role = current_user_can('edit_posts') || current_user_can('manage_op
                 if ($logo_img) {
                     echo '<img src="' . esc_url($logo_img[0]) . '" alt="' . esc_attr(get_bloginfo('name')) . '" style="max-height: 32px; width: auto;" />';
                 } else {
-                    echo '<img src="' . esc_url(get_template_directory_uri() . '/assets/images/nymia-logo.jpg') . '" alt="' . esc_attr(get_bloginfo('name')) . '" style="max-height: 32px; width: auto;" onerror="this.onerror=null; this.src=\'' . esc_url(get_template_directory_uri() . '/assets/images/dashboardLogo-Bt6G_8pS.png') . '\';" />';
+                    echo '<img src="' . esc_url(get_template_directory_uri() . '/assets/images/aanur-logo.svg') . '" alt="' . esc_attr(get_bloginfo('name')) . '" style="max-height: 32px; width: auto;" />';
                 }
             } else {
-                echo '<img src="' . esc_url(get_template_directory_uri() . '/assets/images/nymia-logo.jpg') . '" alt="' . esc_attr(get_bloginfo('name')) . '" style="max-height: 32px; width: auto;" onerror="this.onerror=null; this.src=\'' . esc_url(get_template_directory_uri() . '/assets/images/dashboardLogo-Bt6G_8pS.png') . '\';" />';
+                echo '<img src="' . esc_url(get_template_directory_uri() . '/assets/images/aanur-logo.svg') . '" alt="' . esc_attr(get_bloginfo('name')) . '" style="max-height: 32px; width: auto;" />';
             }
             ?>
         </a>
