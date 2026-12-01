@@ -11,7 +11,7 @@
  * - Dashboard data management
  * 
  * @package Nymia
- * @version 4.3.5
+ * @version 4.3.6
  */
 
 // ==========================================
@@ -22,7 +22,7 @@ if (!defined('ABSPATH')) {
 }
 
 if (!defined('NYMIA_THEME_VERSION')) {
-    define('NYMIA_THEME_VERSION', '4.3.5');
+    define('NYMIA_THEME_VERSION', '4.3.6');
 }
 
 /**
@@ -9681,7 +9681,12 @@ require_once get_template_directory() . '/inc/marketplace/marketplace-loader.php
 // 1. Gig Pages Dedicated URL Rewrite Rules & Query Vars
 add_action('init', function() {
     add_rewrite_rule('^services/([^/]+)/?$', 'index.php?pagename=services&gig_slug=$matches[1]', 'top');
-});
+    $theme_ver = defined('NYMIA_THEME_VERSION') ? NYMIA_THEME_VERSION : '4.3.6';
+    if (get_option('aanur_rewrite_ver') !== $theme_ver) {
+        flush_rewrite_rules(false);
+        update_option('aanur_rewrite_ver', $theme_ver);
+    }
+}, 20);
 
 add_filter('query_vars', function($vars) {
     $vars[] = 'gig_slug';
@@ -9716,7 +9721,7 @@ add_action('customize_register', function($wp_customize) {
     }
 });
 
-// 3. Document Title Optimization
+// 3. Document Title & Canonical URL Optimization
 add_filter('document_title_parts', function($title_parts) {
     $site_name = get_bloginfo('name');
     if (empty($site_name) || $site_name === 'WordPress') {
@@ -9731,6 +9736,10 @@ add_filter('document_title_parts', function($title_parts) {
         $title_parts['title'] = 'Help Center & FAQ';
     } elseif ($req_path === 'contact') {
         $title_parts['title'] = 'Contact Us & Support';
+    } elseif ($req_path === 'login' || $req_path === 'page-login' || is_page(array('login', 'page-login'))) {
+        $title_parts['title'] = 'Sign In or Create Account';
+    } elseif ($req_path === 'verify-email' || is_page('verify-email')) {
+        $title_parts['title'] = 'Verify Your Email';
     } elseif (is_page('services')) {
         $gig_slug = get_query_var('gig_slug');
         if (empty($gig_slug) && isset($_GET['gig'])) {
@@ -9745,6 +9754,27 @@ add_filter('document_title_parts', function($title_parts) {
     }
     return $title_parts;
 });
+
+add_filter('get_canonical_url', function($canonical_url, $post) {
+    $req_path = trim(parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH), '/');
+    if ($req_path === 'help') {
+        return home_url('/help/');
+    }
+    if ($req_path === 'contact') {
+        return home_url('/contact/');
+    }
+    if (is_page('services')) {
+        $gig_slug = get_query_var('gig_slug') ?: (isset($_GET['gig']) ? sanitize_title($_GET['gig']) : '');
+        if ($gig_slug && class_exists('Nymia_Marketplace_Gigs')) {
+            $gig = Nymia_Marketplace_Gigs::get_gig($gig_slug);
+            if (!empty($gig) && is_array($gig)) {
+                return home_url('/services/' . ($gig['slug'] ?? $gig_slug) . '/');
+            }
+        }
+        return home_url('/services/');
+    }
+    return $canonical_url;
+}, 10, 2);
 
 // 4. On-Page SEO Fallback, Social Tags & Robots Directives
 add_filter('wp_robots', function($robots) {
@@ -9869,6 +9899,11 @@ function aanur_marketplace_seo_meta() {
             }
         }
 
+        // Virtual routes (/help, /contact, or no queried post) do not emit WP core rel_canonical(), so emit canonical explicitly
+        if ((!is_singular() || in_array($req_path, array('help', 'contact'), true) || !get_queried_object_id()) && !empty($canonical_url)) {
+            echo '<link rel="canonical" href="' . esc_url($canonical_url) . '" />' . "\n";
+        }
+
         echo '<meta name="description" content="' . esc_attr($meta_desc) . '" />' . "\n";
         echo '<meta property="og:locale" content="' . esc_attr(get_locale()) . '" />' . "\n";
         echo '<meta property="og:type" content="' . (is_single() ? 'article' : 'website') . '" />' . "\n";
@@ -9882,7 +9917,7 @@ function aanur_marketplace_seo_meta() {
         echo '<meta name="twitter:description" content="' . esc_attr($meta_desc) . '" />' . "\n";
         echo '<meta name="twitter:image" content="' . esc_url($og_image) . '" />' . "\n";
 
-        // JSON-LD: Organization + WebSite with SearchAction on Homepage
+        // JSON-LD Structured Data per public route
         if (is_front_page() || is_home()) {
             $schema = array(
                 '@context' => 'https://schema.org',
@@ -9893,6 +9928,11 @@ function aanur_marketplace_seo_meta() {
                         'name'  => $site_name,
                         'url'   => home_url('/'),
                         'logo'  => $og_image,
+                        'contactPoint' => array(
+                            '@type'       => 'ContactPoint',
+                            'contactType' => 'customer support',
+                            'email'       => 'support@aanur.com',
+                        ),
                     ),
                     array(
                         '@type' => 'WebSite',
@@ -9909,9 +9949,146 @@ function aanur_marketplace_seo_meta() {
                 ),
             );
             echo '<script type="application/ld+json">' . json_encode($schema, JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT) . '</script>' . "\n";
+        } elseif (is_page('services') && empty(get_query_var('gig_slug')) && empty($_GET['gig'])) {
+            $schema = array(
+                '@context' => 'https://schema.org',
+                '@graph'   => array(
+                    array(
+                        '@type' => 'CollectionPage',
+                        'name'  => 'Services Marketplace | ' . $site_name,
+                        'url'   => home_url('/services/'),
+                        'description' => $meta_desc,
+                    ),
+                    array(
+                        '@type' => 'BreadcrumbList',
+                        'itemListElement' => array(
+                            array('@type' => 'ListItem', 'position' => 1, 'name' => 'Home', 'item' => home_url('/')),
+                            array('@type' => 'ListItem', 'position' => 2, 'name' => 'Services', 'item' => home_url('/services/')),
+                        ),
+                    ),
+                ),
+            );
+            echo '<script type="application/ld+json">' . json_encode($schema, JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT) . '</script>' . "\n";
+        } elseif ($req_path === 'help') {
+            $schema = array(
+                '@context' => 'https://schema.org',
+                '@graph'   => array(
+                    array(
+                        '@type' => 'FAQPage',
+                        'mainEntity' => array(
+                            array(
+                                '@type' => 'Question',
+                                'name'  => 'How does 100% Escrow Protection work?',
+                                'acceptedAnswer' => array('@type' => 'Answer', 'text' => 'When you place an order on Aanur, your payment is held securely in our dedicated escrow account. The specialist begins work immediately, but funds are only released after you inspect and approve the final delivery.'),
+                            ),
+                            array(
+                                '@type' => 'Question',
+                                'name'  => 'Can I request revisions if I am not satisfied?',
+                                'acceptedAnswer' => array('@type' => 'Answer', 'text' => 'Yes! Every gig includes defined revision rounds (Basic: 2 rounds, Standard: 4 rounds, Premium: 6 rounds or unlimited). You can request changes directly through your workspace before accepting the deliverable.'),
+                            ),
+                            array(
+                                '@type' => 'Question',
+                                'name'  => 'What happens if the specialist does not deliver on time?',
+                                'acceptedAnswer' => array('@type' => 'Answer', 'text' => 'All orders come with guaranteed turnaround windows. If an order passes its deadline without mutual extension, you have the option to cancel the order and receive a 100% full refund.'),
+                            ),
+                            array(
+                                '@type' => 'Question',
+                                'name'  => 'Can I get a custom quote tailored to my project?',
+                                'acceptedAnswer' => array('@type' => 'Answer', 'text' => 'Absolutely. If your project requirements differ from our standard 3-tier packages, click Contact Specialist to discuss scope and receive a Custom Offer.'),
+                            ),
+                            array(
+                                '@type' => 'Question',
+                                'name'  => 'What payment methods are supported?',
+                                'acceptedAnswer' => array('@type' => 'Answer', 'text' => 'We support all major credit cards, debit cards, Stripe Checkout, and verified digital wallets with 256-bit TLS encryption.'),
+                            ),
+                        ),
+                    ),
+                    array(
+                        '@type' => 'BreadcrumbList',
+                        'itemListElement' => array(
+                            array('@type' => 'ListItem', 'position' => 1, 'name' => 'Home', 'item' => home_url('/')),
+                            array('@type' => 'ListItem', 'position' => 2, 'name' => 'Help Center & FAQ', 'item' => home_url('/help/')),
+                        ),
+                    ),
+                ),
+            );
+            echo '<script type="application/ld+json">' . json_encode($schema, JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT) . '</script>' . "\n";
+        } elseif ($req_path === 'contact' || is_page('policies')) {
+            $crumb_name = ($req_path === 'contact') ? 'Contact Us' : 'Policies & Terms';
+            $crumb_url  = ($req_path === 'contact') ? home_url('/contact/') : home_url('/policies/');
+            $schema = array(
+                '@context' => 'https://schema.org',
+                '@type'    => 'BreadcrumbList',
+                'itemListElement' => array(
+                    array('@type' => 'ListItem', 'position' => 1, 'name' => 'Home', 'item' => home_url('/')),
+                    array('@type' => 'ListItem', 'position' => 2, 'name' => $crumb_name, 'item' => $crumb_url),
+                ),
+            );
+            echo '<script type="application/ld+json">' . json_encode($schema, JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT) . '</script>' . "\n";
         }
     }
 }
+
+// 5. XML Sitemaps (Private exclusion + Services/Gigs/Help/Contact provider) & robots.txt
+add_action('init', function() {
+    if (class_exists('WP_Sitemaps_Provider') && !class_exists('Aanur_Services_Sitemap_Provider')) {
+        class Aanur_Services_Sitemap_Provider extends WP_Sitemaps_Provider {
+            public function __construct() {
+                $this->name        = 'services';
+                $this->object_type = 'services';
+            }
+            public function get_url_list($page_num, $object_subtype = '') {
+                $urls = array();
+                if ((int) $page_num === 1) {
+                    $urls[] = array('loc' => home_url('/services/'));
+                    $urls[] = array('loc' => home_url('/help/'));
+                    $urls[] = array('loc' => home_url('/contact/'));
+                    if (class_exists('Nymia_Marketplace_Gigs')) {
+                        $gigs = Nymia_Marketplace_Gigs::get_all_gigs();
+                        foreach ($gigs as $g) {
+                            $slug = $g['slug'] ?? sanitize_title($g['title'] ?? '');
+                            if (!empty($slug)) {
+                                $urls[] = array('loc' => home_url('/services/' . $slug . '/'));
+                            }
+                        }
+                    }
+                }
+                return $urls;
+            }
+            public function get_max_num_pages($object_subtype = '') {
+                return 1;
+            }
+        }
+        wp_register_sitemap_provider('services', new Aanur_Services_Sitemap_Provider());
+    }
+}, 20);
+
+add_filter('robots_txt', function($output, $public) {
+    if ((string) $public === '0') {
+        return $output;
+    }
+    $rules = array(
+        'Allow: /services/',
+        'Allow: /help/',
+        'Allow: /contact/',
+        'Disallow: /checkout/',
+        'Disallow: /messages/',
+        'Disallow: /earnings/',
+        'Disallow: /profile/',
+        'Disallow: /create/',
+        'Disallow: /login/',
+        'Disallow: /page-login/',
+        'Disallow: /verify-email/',
+        'Disallow: /client-portal/',
+        'Disallow: /rep-dashboard/',
+        'Disallow: /admin-dashboard/',
+    );
+    $rules_block = implode("\n", $rules);
+    if (stripos($output, 'Sitemap:') !== false) {
+        return preg_replace('/(Sitemap:\s*)/i', $rules_block . "\n\n$1", $output, 1);
+    }
+    return trim($output) . "\n" . $rules_block . "\n";
+}, 20, 2);
 
 // 5. Exclude Private Pages & Author/Users from WordPress XML Sitemaps
 add_filter('wp_sitemaps_add_provider', function($provider, $name) {
@@ -9997,6 +10174,17 @@ add_action('parse_request', function($wp) {
         $wp->query_vars['pagename'] = 'contact';
     }
 });
+
+add_filter('redirect_canonical', function($redirect_url, $requested_url) {
+    if (get_query_var('gig_slug')) {
+        return false;
+    }
+    $req_path = trim(parse_url($requested_url, PHP_URL_PATH) ?? '', '/');
+    if (preg_match('#^services/[^/]+$#i', $req_path) || in_array($req_path, array('help', 'contact'), true)) {
+        return false;
+    }
+    return $redirect_url;
+}, 10, 2);
 
 add_filter('pre_handle_404', function($preempt, $wp_query) {
     $request_uri = trim(parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH), '/');

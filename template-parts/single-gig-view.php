@@ -64,32 +64,78 @@ $gig_reviews = class_exists('Nymia_Marketplace_Reviews')
     ? Nymia_Marketplace_Reviews::get_homepage_reviews(6, $gig['id']) 
     : array();
 
-// Schema: Service + Offer + AggregateRating
-$schema = array(
-    '@context' => 'https://schema.org',
-    '@type'    => 'Service',
-    'name'     => $gig['title'],
-    'serviceType' => $gig['vertical'],
+// Schema: Service + Offer + conditional AggregateRating + BreadcrumbList + FAQPage
+$gig_canonical = home_url('/services/' . ($gig['slug'] ?? sanitize_title($gig['title'])) . '/');
+$gig_image_url = !empty($gig['thumbnail_url']) ? $gig['thumbnail_url'] : (get_template_directory_uri() . '/assets/images/aanur-og-default.png');
+
+$service_schema = array(
+    '@type'       => 'Service',
+    '@id'         => $gig_canonical . '#service',
+    'name'        => wp_strip_all_tags($gig['title']),
+    'serviceType' => wp_strip_all_tags($gig['vertical']),
     'description' => wp_strip_all_tags($gig['description'] ?? $gig['title']),
-    'provider' => array(
+    'url'         => $gig_canonical,
+    'image'       => $gig_image_url,
+    'provider'    => array(
         '@type' => 'Organization',
         'name'  => get_bloginfo('name') ?: 'Aanur',
         'url'   => home_url('/'),
     ),
-    'offers'   => array(
+    'offers'      => array(
         '@type'         => 'AggregateOffer',
         'priceCurrency' => 'USD',
         'lowPrice'      => (float) ($basic['price'] ?? 50),
         'highPrice'     => (float) ($prem['price'] ?? 500),
         'offerCount'    => 3,
     ),
-    'aggregateRating' => array(
+);
+
+if (!empty($review_count) && (int) $review_count > 0 && !empty($rating)) {
+    $service_schema['aggregateRating'] = array(
         '@type'       => 'AggregateRating',
-        'ratingValue' => $rating,
-        'reviewCount' => max(1, $review_count),
+        'ratingValue' => (float) $rating,
+        'reviewCount' => (int) $review_count,
         'bestRating'  => '5',
         'worstRating' => '1',
+    );
+}
+
+$graph = array(
+    $service_schema,
+    array(
+        '@type'           => 'BreadcrumbList',
+        'itemListElement' => array(
+            array('@type' => 'ListItem', 'position' => 1, 'name' => 'Home', 'item' => home_url('/')),
+            array('@type' => 'ListItem', 'position' => 2, 'name' => 'Services', 'item' => home_url('/services/')),
+            array('@type' => 'ListItem', 'position' => 3, 'name' => wp_strip_all_tags($gig['title']), 'item' => $gig_canonical),
+        ),
     ),
+);
+
+if (!empty($faqs) && is_array($faqs)) {
+    $faq_entities = array();
+    foreach ($faqs as $fq) {
+        $q = wp_strip_all_tags($fq['q'] ?? ($fq['question'] ?? ''));
+        $a = wp_strip_all_tags($fq['a'] ?? ($fq['answer'] ?? ''));
+        if ($q && $a) {
+            $faq_entities[] = array(
+                '@type'          => 'Question',
+                'name'           => $q,
+                'acceptedAnswer' => array('@type' => 'Answer', 'text' => $a),
+            );
+        }
+    }
+    if (!empty($faq_entities)) {
+        $graph[] = array(
+            '@type'      => 'FAQPage',
+            'mainEntity' => $faq_entities,
+        );
+    }
+}
+
+$schema = array(
+    '@context' => 'https://schema.org',
+    '@graph'   => $graph,
 );
 ?>
 
