@@ -43,6 +43,14 @@ if (is_page('messages') || is_page_template('page-messages.php') || (isset($_SER
                     </a>
                 </div>
                 <p class="nymia-footer-description"><?php esc_html_e('Connect with vetted top-tier talent, browse professional gigs, and scale your business on Aanur.', 'nymia'); ?></p>
+                <?php
+                $admin_email_footer = get_option('admin_email', 'support@aanur.com');
+                $support_email_footer = (strpos($admin_email_footer, 'aanur') !== false) ? $admin_email_footer : 'support@aanur.com';
+                ?>
+                <div style="margin-top: 12px; font-size: 13px; color: rgba(255,255,255,0.68); display: flex; flex-direction: column; gap: 4px;">
+                    <span>📧 <a href="mailto:<?php echo esc_attr($support_email_footer); ?>" style="color: #FF8A65; text-decoration: none;"><?php echo esc_html($support_email_footer); ?></a></span>
+                    <span>🛡️ <?php esc_html_e('100% Escrow-Protected Service Orders', 'nymia'); ?></span>
+                </div>
             </div>
             
             <!-- Navigation Columns -->
@@ -169,8 +177,10 @@ if (is_user_logged_in()) {
     get_template_part('template-parts/chat-modal');
 }
 
-// Include become creator modal
-get_template_part('template-parts/become-creator-modal');
+// Include become creator modal only for logged-in non-creator users (never expose KYC fields in public HTML)
+if (is_user_logged_in() && !current_user_can('edit_posts') && !current_user_can('manage_options')) {
+    get_template_part('template-parts/become-creator-modal');
+}
 ?>
 
 <?php wp_footer(); ?>

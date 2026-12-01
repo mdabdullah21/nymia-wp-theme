@@ -185,13 +185,13 @@ $current_user_id = $current_user ? $current_user->ID : 0;
 <!-- ======================================== -->
 <aside class="nymia-sidebar-right">
     <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px;">
-        <h3 style="margin: 0; font-size: 17px; font-weight: 700; color: #fff;"><?php esc_html_e('Top Sellers', 'nymia'); ?></h3>
+        <h3 style="margin: 0; font-size: 17px; font-weight: 700; color: #fff;"><?php esc_html_e('Top Services', 'nymia'); ?></h3>
         <span style="font-size: 11px; font-weight: 700; color: #FF7043; background: rgba(255,87,34,0.15); border: 1px solid rgba(255,87,34,0.3); padding: 2px 8px; border-radius: 12px; text-transform: uppercase; letter-spacing: 0.5px;">Vetted</span>
     </div>
     
     <?php if (empty($dashboard_data['suggestions'])): ?>
         <p style="color: rgba(255, 255, 255, 0.6); text-align: center; padding: 20px; font-size: 0.875rem;">
-            <?php esc_html_e('No top sellers available at this time.', 'nymia'); ?>
+            <?php esc_html_e('No featured services available at this time.', 'nymia'); ?>
         </p>
     <?php else: ?>
         <div class="nymia-suggestions-list">
@@ -201,18 +201,21 @@ $current_user_id = $current_user ? $current_user->ID : 0;
             $is_following = ($is_real_user && $current_user_id) ? nymia_is_following($current_user_id, $suggestion['id']) : false;
             $follow_status = $is_following ? 'Following' : 'Follow';
             $follow_class = $is_following ? 'following' : '';
-            $fallback_cover = 'https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=500&h=300&fit=crop';
-            $cover_img = !empty($suggestion['image']) ? $suggestion['image'] : $fallback_cover;
+            $cover_img = !empty($suggestion['image']) ? $suggestion['image'] : '';
+            $cover_grad = !empty($suggestion['gradient']) ? $suggestion['gradient'] : 'linear-gradient(135deg, #1f1d2b 0%, #16151f 100%)';
+            $local_avatar_fallback = get_template_directory_uri() . '/assets/images/nymia-logo.jpg';
         ?>
         <a href="<?php echo esc_url($target_url); ?>" class="nymia-top-seller-card">
-            <!-- Top Cover Photo Banner -->
-            <div class="nymia-seller-cover-wrap">
-                <img src="<?php echo esc_url($cover_img); ?>" 
-                     alt="<?php echo esc_attr($suggestion['name']); ?>" 
-                     class="nymia-seller-cover-img"
-                     width="300" height="75"
-                     loading="lazy"
-                     onerror="this.style.display='none';" />
+            <!-- Top Cover Photo Banner / Brand Gradient -->
+            <div class="nymia-seller-cover-wrap" style="background: <?php echo esc_attr($cover_grad); ?> !important;">
+                <?php if (!empty($cover_img)): ?>
+                    <img src="<?php echo esc_url($cover_img); ?>" 
+                         alt="<?php echo esc_attr($suggestion['name']); ?>" 
+                         class="nymia-seller-cover-img"
+                         width="300" height="75"
+                         loading="lazy"
+                         onerror="this.style.display='none';" />
+                <?php endif; ?>
                 <div class="nymia-seller-cover-overlay"></div>
                 <?php if (!empty($suggestion['badge'])): ?>
                     <span class="nymia-seller-badge-tag">
@@ -225,12 +228,12 @@ $current_user_id = $current_user ? $current_user->ID : 0;
             <div class="nymia-seller-body">
                 <!-- Avatar & Identity Row -->
                 <div class="nymia-seller-header-row">
-                    <img src="<?php echo esc_url($suggestion['avatar']); ?>" 
+                    <img src="<?php echo esc_url($suggestion['avatar'] ?: $local_avatar_fallback); ?>" 
                          alt="<?php echo esc_attr($suggestion['name']); ?>" 
                          class="nymia-seller-avatar-img"
                          width="44" height="44"
                          loading="lazy"
-                         onerror="this.onerror=null; this.src='https://api.dicebear.com/7.x/avataaars/svg?seed=<?php echo urlencode($suggestion['name']); ?>';" />
+                         onerror="this.onerror=null; this.src='<?php echo esc_url($local_avatar_fallback); ?>';" />
                     <div class="nymia-seller-identity">
                         <h4 class="nymia-seller-name"><?php echo esc_html($suggestion['name']); ?></h4>
                         <p class="nymia-seller-user-meta"><?php echo esc_html($suggestion['username']); ?></p>

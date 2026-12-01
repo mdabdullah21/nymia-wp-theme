@@ -70,7 +70,7 @@ $vertical_gradients = array(
     'Wix'                 => 'linear-gradient(135deg, #1c1917 0%, #44403c 50%, #f59e0b 100%)',
 );
 
-$specialist_names = array('Ramzan Haral', 'Tofiqul', 'Ewservices', 'Tanzin', 'Nymia Studio', 'Pro Developer', 'Dev Special');
+$services_url = home_url('/services/');
 ?>
 
 <div class="nymia-container">
@@ -160,12 +160,14 @@ $specialist_names = array('Ramzan Haral', 'Tofiqul', 'Ewservices', 'Tanzin', 'Ny
                                 ? 'background-image: url(' . esc_url($g['thumbnail_url']) . ');' 
                                 : 'background: ' . ($vertical_gradients[$g['vertical']] ?? 'linear-gradient(135deg, #1e1e24 0%, #2b2b36 100%)') . ';';
                             
-                            $seller_name = $specialist_names[$index % count($specialist_names)];
-                            $seller_avatar = get_template_directory_uri() . '/assets/images/profile.png';
-                            $stats = $g['stats'] ?? (class_exists('Nymia_Marketplace_Gigs') ? Nymia_Marketplace_Gigs::get_gig_stats($g['id']) : array('orders' => 18, 'reviews' => 14, 'rating' => '4.9'));
-                            $rating = (float) ($stats['rating'] ?? 4.9);
-                            $review_count = (int) ($stats['reviews'] ?? 24);
-                            $order_count = (int) ($stats['orders'] ?? 18);
+                            $specialist = function_exists('nymia_get_gig_specialist') ? nymia_get_gig_specialist($g) : array('name' => 'Aanur Studio', 'level' => 'Vetted Agency', 'avatar' => get_template_directory_uri() . '/assets/images/nymia-logo.jpg');
+                            $seller_name = $specialist['name'];
+                            $seller_level = $specialist['level'];
+                            $seller_avatar = $specialist['avatar'];
+                            $metrics = function_exists('nymia_get_gig_resolved_metrics') ? nymia_get_gig_resolved_metrics($g) : array('rating' => 4.9, 'reviews' => 14, 'orders' => 18);
+                            $rating = $metrics['rating'];
+                            $review_count = $metrics['reviews'];
+                            $order_count = $metrics['orders'];
                             $gig_url = esc_url(home_url('/services/' . (!empty($g['slug']) ? $g['slug'] . '/' : '?gig=' . $g['id'])));
                         ?>
                             <div class="nymia-gig-card" data-gig-id="<?php echo esc_attr($g['id']); ?>" data-vertical="<?php echo esc_attr($g['vertical']); ?>" data-title="<?php echo esc_attr(strtolower($g['title'])); ?>" data-price="<?php echo esc_attr($starting_price); ?>" data-rating="<?php echo esc_attr($rating); ?>" data-orders="<?php echo esc_attr($order_count); ?>">
@@ -203,7 +205,7 @@ $specialist_names = array('Ramzan Haral', 'Tofiqul', 'Ewservices', 'Tanzin', 'Ny
                                             <img src="<?php echo esc_url($seller_avatar); ?>" class="nymia-gig-specialist-avatar" alt="<?php echo esc_attr($seller_name); ?>" width="28" height="28" loading="lazy" />
                                             <span class="nymia-gig-specialist-name"><?php echo esc_html($seller_name); ?></span>
                                         </div>
-                                        <span class="nymia-gig-specialist-level">Level 2 ◆◆</span>
+                                        <span class="nymia-gig-specialist-level"><?php echo esc_html($seller_level); ?></span>
                                     </div>
 
                                     <!-- Gig Title -->

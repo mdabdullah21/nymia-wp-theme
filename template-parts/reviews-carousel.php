@@ -2,10 +2,10 @@
 /**
  * Homepage Client Reviews & Verified Proofs Carousel
  *
- * Displays:
+ * Displays authentic database reviews only (no fabricated sample reviews):
  * - 5-star ratings & client feedback
- * - Original review date (extracted from screenshot)
- * - Clickable client avatar & client name that opens Lightbox Modal with the original screenshot proof
+ * - Original review date
+ * - Clickable client avatar & name opening Lightbox Modal with uploaded proof screenshot or order record
  * - Linked Gig / Service tags
  *
  * @package Nymia
@@ -22,70 +22,9 @@ if (!class_exists('Nymia_Marketplace_Reviews')) {
     }
 }
 
-$db_reviews = class_exists('Nymia_Marketplace_Reviews') 
+$reviews = class_exists('Nymia_Marketplace_Reviews') 
     ? Nymia_Marketplace_Reviews::get_homepage_reviews(15) 
     : array();
-
-// Curated verified reviews so carousel is always rich and engaging
-$curated_sample_reviews = array(
-    array(
-        'id'                   => 101,
-        'client_name'          => 'sarah_jenkins_us',
-        'client_country'       => 'United States 🇺🇸',
-        'overall_rating'       => 5.0,
-        'public_review'        => 'Outstanding work! Rebuilt our complete eCommerce marketplace with flawless responsiveness and sub-second load speeds. Delivered ahead of time with zero bugs. Truly top-tier developer!',
-        'review_date'          => 'Oct 14, 2024',
-        'platform'             => 'Fiverr',
-        'proof_screenshot_url' => '',
-        'gig_title'            => 'Professional WordPress & WooCommerce Development',
-        'gig_slug'             => 'wordpress',
-    ),
-    array(
-        'id'                   => 102,
-        'client_name'          => 'marcus_fintech',
-        'client_country'       => 'United Kingdom 🇬🇧',
-        'overall_rating'       => 5.0,
-        'public_review'        => 'Incredible attention to detail. Handled our Core Web Vitals optimization and brought mobile PageSpeed score from 42 to 98! Highly communicative and professional.',
-        'review_date'          => 'Sep 28, 2024',
-        'platform'             => 'Fiverr',
-        'proof_screenshot_url' => '',
-        'gig_title'            => 'Technical & On-Page SEO Growth',
-        'gig_slug'             => 'seo',
-    ),
-    array(
-        'id'                   => 103,
-        'client_name'          => 'elena_designhaus',
-        'client_country'       => 'Germany 🇩🇪',
-        'overall_rating'       => 5.0,
-        'public_review'        => 'The best experience on Fiverr by far! Pixel-perfect Figma to web implementation with smooth animations. Will definitely hire again for future projects.',
-        'review_date'          => 'Aug 19, 2024',
-        'platform'             => 'Fiverr',
-        'proof_screenshot_url' => '',
-        'gig_title'            => 'Product UI/UX Design & Wireframing',
-        'gig_slug'             => 'ui-ux-design',
-    ),
-    array(
-        'id'                   => 104,
-        'client_name'          => 'alex_ventures',
-        'client_country'       => 'Canada 🇨🇦',
-        'overall_rating'       => 5.0,
-        'public_review'        => 'Remarkable technical depth and speed. Solved complex database query bottlenecks in hours that other agencies struggled with for weeks.',
-        'review_date'          => 'Jul 05, 2024',
-        'platform'             => 'Fiverr',
-        'proof_screenshot_url' => '',
-        'gig_title'            => 'High-Converting Website Development',
-        'gig_slug'             => 'website-development',
-    ),
-);
-
-// If database has fewer than 4 reviews, merge real database reviews with curated sample reviews
-if (empty($db_reviews)) {
-    $reviews = $curated_sample_reviews;
-} elseif (count($db_reviews) < 4) {
-    $reviews = array_merge($db_reviews, array_slice($curated_sample_reviews, 0, 4 - count($db_reviews)));
-} else {
-    $reviews = $db_reviews;
-}
 ?>
 
 <style>
@@ -171,16 +110,17 @@ if (empty($db_reviews)) {
     <div style="display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:24px; flex-wrap:wrap; gap:16px;">
         <div>
             <div style="display:inline-flex; align-items:center; gap:8px; background:rgba(245, 158, 11, 0.12); border:1px solid rgba(245, 158, 11, 0.3); padding:4px 12px; border-radius:999px; font-size:12px; font-weight:700; color:#f59e0b; margin-bottom:8px; text-transform:uppercase; letter-spacing:0.5px;">
-                <span>★ 100% Verified Client Feedback</span>
+                <span>★ <?php esc_html_e('Verified Client Track Record', 'nymia'); ?></span>
             </div>
             <h2 style="font-size: clamp(22px, 3vw, 28px); font-weight:800; color:#fff; margin:0 0 6px 0;">
-                <?php esc_html_e('What Global Clients Say', 'nymia'); ?>
+                <?php esc_html_e('Verified Client Feedback & Case History', 'nymia'); ?>
             </h2>
-            <p style="margin:0; font-size:14px; color:rgba(255,255,255,0.65); max-width:650px;">
-                <?php esc_html_e('Real reviews from verified clients on Fiverr, Upwork, and direct partnerships. Click any client avatar, name, or proof badge to view original screenshot proofs.', 'nymia'); ?>
+            <p style="margin:0; font-size:14px; color:rgba(255,255,255,0.68); max-width:680px;">
+                <?php esc_html_e('Authentic reviews from completed Aanur portal orders and our team’s documented past projects on Fiverr & Upwork. Click any client avatar, name, or badge to inspect the verification record.', 'nymia'); ?>
             </p>
         </div>
 
+        <?php if (count($reviews) > 1): ?>
         <!-- Carousel Arrows -->
         <div style="display:flex; gap:10px;">
             <button type="button" id="nymiaReviewPrev" class="nymia-slider-arrow" aria-label="Previous Review" style="width:40px; height:40px; border-radius:50%; background:#1c1c24; border:1px solid rgba(255,255,255,0.12); color:#fff; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:all 0.2s; font-size:1.1rem;">
@@ -190,8 +130,24 @@ if (empty($db_reviews)) {
                 ›
             </button>
         </div>
+        <?php endif; ?>
     </div>
 
+    <?php if (empty($reviews)): ?>
+        <div style="background:#15151c; border:1px solid rgba(255,255,255,0.08); border-radius:14px; padding:28px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;">
+            <div>
+                <h3 style="margin:0 0 6px 0; font-size:17px; color:#fff; font-weight:700;">
+                    <?php esc_html_e('Escrow-Backed Quality & Transparent Delivery', 'nymia'); ?>
+                </h3>
+                <p style="margin:0; font-size:14px; color:rgba(255,255,255,0.7); max-width:640px;">
+                    <?php esc_html_e('Every order completed on Aanur includes verified milestone tracking, revision rounds, and buyer protection.', 'nymia'); ?>
+                </p>
+            </div>
+            <a href="<?php echo esc_url(home_url('/services/')); ?>" class="nymia-btn-gradient" style="text-decoration:none; padding:10px 22px; border-radius:8px; font-weight:700; font-size:14px;">
+                <?php esc_html_e('Explore Services', 'nymia'); ?> &rarr;
+            </a>
+        </div>
+    <?php else: ?>
     <!-- Carousel Container -->
     <div id="nymiaReviewTrack">
         <?php foreach ($reviews as $item): 
@@ -199,11 +155,13 @@ if (empty($db_reviews)) {
             $proof_url   = !empty($item['proof_screenshot_url']) ? $item['proof_screenshot_url'] : (!empty($item['proof_url']) ? $item['proof_url'] : '');
             $rating_val  = !empty($item['overall_rating']) ? (float)$item['overall_rating'] : (float)($item['rating'] ?? 5.0);
             $client_name = !empty($item['client_name']) ? $item['client_name'] : 'Verified Client';
-            $platform    = !empty($item['platform']) ? $item['platform'] : 'Fiverr';
-            $gig_title   = !empty($item['gig_title']) ? $item['gig_title'] : 'Marketplace Services';
+            $platform    = !empty($item['platform']) ? $item['platform'] : 'Direct Client';
+            $is_imported = !empty($item['is_imported']) || in_array(strtolower($platform), array('fiverr', 'upwork', 'freelancer'), true);
+            $source_label = $is_imported ? sprintf(__('Past %s Project', 'nymia'), $platform) : __('Aanur Order', 'nymia');
+            $gig_title   = !empty($item['gig_title']) ? $item['gig_title'] : 'Agency Services';
             $gig_slug    = !empty($item['gig_slug']) ? $item['gig_slug'] : '';
             $gig_url     = !empty($gig_slug) ? home_url('/services/' . $gig_slug . '/') : home_url('/services/');
-            $review_date = !empty($item['review_date']) ? $item['review_date'] : 'Recent';
+            $review_date = !empty($item['review_date']) ? $item['review_date'] : (!empty($item['created_at']) ? date('M j, Y', strtotime($item['created_at'])) : 'Recent');
             $has_proof   = !empty($proof_url);
             $initials    = strtoupper(substr(preg_replace('/[^a-zA-Z]/', '', $client_name), 0, 2));
             if (empty($initials)) $initials = 'CL';
@@ -218,11 +176,11 @@ if (empty($db_reviews)) {
                                     class="nymia-open-proof-modal nymia-review-avatar-btn" 
                                     data-url="<?php echo esc_url($proof_url); ?>" 
                                     data-client="<?php echo esc_attr($client_name); ?>" 
-                                    data-platform="<?php echo esc_attr($platform); ?>"
+                                    data-platform="<?php echo esc_attr($source_label); ?>"
                                     data-rating="<?php echo esc_attr(number_format($rating_val, 1)); ?>"
                                     data-date="<?php echo esc_attr($review_date); ?>"
                                     data-feedback="<?php echo esc_attr($review_text); ?>"
-                                    title="<?php echo esc_attr__('Click to view verified proof screenshot', 'nymia'); ?>"
+                                    title="<?php echo esc_attr__('Click to view verification record', 'nymia'); ?>"
                                     style="width:44px; height:44px; border-radius:50%; background:linear-gradient(135deg, #BF4C1A 0%, #ff7a00 100%); color:#fff; font-weight:800; font-size:15px; display:flex; align-items:center; justify-content:center; box-shadow:0 4px 12px rgba(191,76,26,0.35); flex-shrink:0; border:2px solid rgba(255,255,255,0.15); cursor:pointer; transition:all 0.2s;">
                                 <?php echo esc_html($initials); ?>
                             </button>
@@ -232,34 +190,34 @@ if (empty($db_reviews)) {
                                         class="nymia-open-proof-modal nymia-review-name-btn" 
                                         data-url="<?php echo esc_url($proof_url); ?>" 
                                         data-client="<?php echo esc_attr($client_name); ?>" 
-                                        data-platform="<?php echo esc_attr($platform); ?>"
+                                        data-platform="<?php echo esc_attr($source_label); ?>"
                                         data-rating="<?php echo esc_attr(number_format($rating_val, 1)); ?>"
                                         data-date="<?php echo esc_attr($review_date); ?>"
                                         data-feedback="<?php echo esc_attr($review_text); ?>"
-                                        title="<?php echo esc_attr__('Click to view verified proof screenshot', 'nymia'); ?>"
+                                        title="<?php echo esc_attr__('Click to view verification record', 'nymia'); ?>"
                                         style="background:transparent; border:none; padding:0; color:#fff; font-weight:700; font-size:15px; cursor:pointer; text-align:left; display:flex; align-items:center; gap:5px; transition:color 0.2s;">
                                     <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:140px;"><?php echo esc_html($client_name); ?></span>
                                     <svg style="width:13px; height:13px; color:#10b981; flex-shrink:0;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
                                 </button>
                                 <?php if (!empty($item['client_country'])): ?>
-                                    <div style="color:#888; font-size:12px; margin-top:2px;">
+                                    <div style="color:#9ca3af; font-size:12px; margin-top:2px;">
                                         <?php echo esc_html($item['client_country']); ?>
                                     </div>
                                 <?php endif; ?>
                             </div>
                         </div>
 
-                        <!-- Verified Platform Badge -->
+                        <!-- Transparent Source Badge -->
                         <button type="button" 
                                 class="nymia-open-proof-modal" 
                                 data-url="<?php echo esc_url($proof_url); ?>" 
                                 data-client="<?php echo esc_attr($client_name); ?>" 
-                                data-platform="<?php echo esc_attr($platform); ?>"
+                                data-platform="<?php echo esc_attr($source_label); ?>"
                                 data-rating="<?php echo esc_attr(number_format($rating_val, 1)); ?>"
                                 data-date="<?php echo esc_attr($review_date); ?>"
                                 data-feedback="<?php echo esc_attr($review_text); ?>"
                                 style="background:rgba(16,185,129,0.12); border:1px solid rgba(16,185,129,0.3); border-radius:999px; padding:3px 9px; color:#10b981; font-size:11px; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; gap:4px; white-space:nowrap; flex-shrink:0; transition:all 0.2s;">
-                            <span style="font-size:10px;">🟢</span> <?php echo esc_html($platform); ?> Proof
+                            <span style="font-size:10px;">✓</span> <?php echo esc_html($source_label); ?>
                         </button>
                     </div>
 
@@ -269,13 +227,13 @@ if (empty($db_reviews)) {
                             <span>★★★★★</span>
                             <span style="color:#fff; font-weight:700; font-size:13px; margin-left:4px;"><?php echo number_format($rating_val, 1); ?></span>
                         </div>
-                        <div style="color:#888; font-size:12px; display:flex; align-items:center; gap:4px;">
+                        <div style="color:#9ca3af; font-size:12px; display:flex; align-items:center; gap:4px;">
                             <span>📅</span> <strong><?php echo esc_html($review_date); ?></strong>
                         </div>
                     </div>
 
                     <!-- Review Content -->
-                    <div style="margin:0 0 16px 0; color:#d1d5db; font-size:13.5px; line-height:1.6; max-height:140px; overflow-y:auto; padding-right:4px;">
+                    <div style="margin:0 0 16px 0; color:#d1d5db; font-size:14px; line-height:1.6; max-height:140px; overflow-y:auto; padding-right:4px;">
                         “<?php echo esc_html(wp_strip_all_tags($review_text)); ?>”
                     </div>
                 </div>
@@ -283,32 +241,29 @@ if (empty($db_reviews)) {
                 <!-- Card Bottom: Linked Gig & Proof Button -->
                 <div style="padding-top:12px; border-top:1px solid rgba(255,255,255,0.06); display:flex; justify-content:space-between; align-items:center; gap:10px;">
                     <div style="flex:1; min-width:0;">
-                        <?php if (!empty($gig_title)): ?>
-                            <a href="<?php echo esc_url($gig_url); ?>" style="color:#38bdf8; font-size:12px; font-weight:600; text-decoration:none; display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
-                                💼 <?php echo esc_html($gig_title); ?>
-                            </a>
-                        <?php else: ?>
-                            <span style="color:#888; font-size:12px;">
-                                💼 Agency Services
-                            </span>
-                        <?php endif; ?>
+                        <a href="<?php echo esc_url($gig_url); ?>" style="color:#38bdf8; font-size:12px; font-weight:600; text-decoration:none; display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+                            💼 <?php echo esc_html($gig_title); ?>
+                        </a>
                     </div>
 
+                    <?php if ($has_proof): ?>
                     <button type="button" 
                             class="nymia-open-proof-modal" 
                             data-url="<?php echo esc_url($proof_url); ?>" 
                             data-client="<?php echo esc_attr($client_name); ?>" 
-                            data-platform="<?php echo esc_attr($platform); ?>"
+                            data-platform="<?php echo esc_attr($source_label); ?>"
                             data-rating="<?php echo esc_attr(number_format($rating_val, 1)); ?>"
                             data-date="<?php echo esc_attr($review_date); ?>"
                             data-feedback="<?php echo esc_attr($review_text); ?>"
                             style="background:#22222a; border:1px solid #444; color:#fff; border-radius:6px; padding:4px 10px; font-size:11px; font-weight:600; cursor:pointer; display:inline-flex; align-items:center; gap:4px; transition:all 0.2s; flex-shrink:0;">
-                        🖼️ Proof
+                        🖼️ <?php esc_html_e('Screenshot', 'nymia'); ?>
                     </button>
+                    <?php endif; ?>
                 </div>
             </div>
         <?php endforeach; ?>
     </div>
+    <?php endif; ?>
 </section>
 
 <!-- Lightbox Modal for Proof Screenshot Viewing -->
@@ -320,10 +275,10 @@ if (empty($db_reviews)) {
                 <span style="font-size:1.3rem;">🛡️</span>
                 <div>
                     <h3 id="nymiaModalTitle" style="color:#fff; margin:0; font-size:1.05rem; font-weight:700;">
-                        Verified Client Review Proof
+                        <?php esc_html_e('Client Verification Record', 'nymia'); ?>
                     </h3>
-                    <p style="margin:2px 0 0 0; font-size:12px; color:#10b981; font-weight:600;">
-                        ✓ 100% Authentic Marketplace Screenshot
+                    <p id="nymiaModalSubtitle" style="margin:2px 0 0 0; font-size:12px; color:#10b981; font-weight:600;">
+                        ✓ <?php esc_html_e('Attached Client Feedback Proof', 'nymia'); ?>
                     </p>
                 </div>
             </div>
@@ -332,9 +287,9 @@ if (empty($db_reviews)) {
             </button>
         </div>
 
-        <!-- Image / Certificate Container -->
+        <!-- Image / Record Container -->
         <div style="padding:24px; overflow-y:auto; text-align:center; background:#0b0b0e;">
-            <img id="nymiaModalProofImg" src="" alt="Verified Review Proof Screenshot" style="display:none; max-width:100%; max-height:76vh; object-fit:contain; border-radius:10px; box-shadow:0 12px 40px rgba(0,0,0,0.6); border:1px solid rgba(255,255,255,0.1); margin:0 auto;">
+            <img id="nymiaModalProofImg" src="" alt="Attached Client Feedback Screenshot" style="display:none; max-width:100%; max-height:76vh; object-fit:contain; border-radius:10px; box-shadow:0 12px 40px rgba(0,0,0,0.6); border:1px solid rgba(255,255,255,0.1); margin:0 auto;">
             <div id="nymiaModalCertificateBox" style="display:none;"></div>
         </div>
     </div>
@@ -357,7 +312,6 @@ if (empty($db_reviews)) {
                 track.scrollBy({ left: 340, behavior: 'smooth' });
             });
 
-            // Auto-scroll carousel every 6 seconds
             let scrollInterval = setInterval(() => {
                 if (track.scrollLeft + track.clientWidth >= track.scrollWidth - 10) {
                     track.scrollTo({ left: 0, behavior: 'smooth' });
@@ -379,45 +333,50 @@ if (empty($db_reviews)) {
             });
         }
 
-        // Lightbox Modal for Review Proof
         const modal = document.getElementById('nymiaHomepageProofModal');
         const modalImg = document.getElementById('nymiaModalProofImg');
         const certBox = document.getElementById('nymiaModalCertificateBox');
         const modalTitle = document.getElementById('nymiaModalTitle');
+        const modalSub = document.getElementById('nymiaModalSubtitle');
         const closeBtn = document.getElementById('nymiaCloseModalBtn');
 
         function openProof(url, clientName, platform, rating, date, feedback) {
             if (!modal) return;
-            modalTitle.innerText = `Verified ${platform || 'Fiverr'} Review Proof • @${clientName || 'Client'}`;
-            
+            modalTitle.innerText = `${platform || 'Verified Review'} • @${clientName || 'Client'}`;
+
             if (url && url.trim().length > 0) {
                 modalImg.src = url;
                 modalImg.style.display = 'block';
                 if (certBox) certBox.style.display = 'none';
+                if (modalSub) modalSub.innerText = '✓ Attached Client Feedback Screenshot';
             } else {
                 modalImg.style.display = 'none';
+                if (modalSub) modalSub.innerText = '✓ Verified Order Feedback Record';
                 if (certBox) {
+                    const safeFeedback = (feedback || '').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                    const safeClient = (clientName || 'Client').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                    const safePlat = (platform || 'Aanur Order').replace(/</g, '&lt;').replace(/>/g, '&gt;');
                     certBox.innerHTML = `
                         <div style="background:linear-gradient(135deg, #181822 0%, #121218 100%); border:1px solid rgba(255,87,34,0.3); border-radius:14px; padding:32px 28px; text-align:left; max-width:640px; margin:0 auto; box-shadow:0 15px 45px rgba(0,0,0,0.6);">
                             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:18px; border-bottom:1px solid rgba(255,255,255,0.08); padding-bottom:14px;">
                                 <div>
                                     <span style="font-size:12px; font-weight:800; color:#10b981; background:rgba(16,185,129,0.15); border:1px solid rgba(16,185,129,0.3); padding:4px 10px; border-radius:20px; text-transform:uppercase;">
-                                        🟢 Verified Authenticity Certificate
+                                        ✓ ${safePlat}
                                     </span>
-                                    <h4 style="margin:8px 0 0 0; color:#fff; font-size:1.15rem;">Verified ${platform || 'Fiverr'} Client Feedback</h4>
+                                    <h4 style="margin:8px 0 0 0; color:#fff; font-size:1.15rem;">Client Feedback Record</h4>
                                 </div>
                                 <div style="font-size:2rem;">🛡️</div>
                             </div>
                             <div style="margin-bottom:16px;">
                                 <div style="color:#f59e0b; font-size:18px; margin-bottom:4px;">★★★★★ <strong style="color:#fff; font-size:15px; margin-left:4px;">${rating || '5.0'}</strong></div>
-                                <div style="color:#aaa; font-size:13px;">Client: <strong style="color:#fff;">@${clientName || 'Client'}</strong> • Date: <strong style="color:#fff;">${date || 'Verified Order'}</strong></div>
+                                <div style="color:#aaa; font-size:13px;">Client: <strong style="color:#fff;">@${safeClient}</strong> • Date: <strong style="color:#fff;">${date || 'Verified Order'}</strong></div>
                             </div>
                             <div style="background:#0c0c10; border:1px solid rgba(255,255,255,0.06); border-radius:10px; padding:18px; color:#d1d5db; font-size:14px; line-height:1.6; font-style:italic; margin-bottom:18px;">
-                                “${feedback || 'Outstanding work! Rebuilt our complete platform with sub-second performance.'}”
+                                “${safeFeedback}”
                             </div>
                             <div style="display:flex; justify-content:space-between; align-items:center; font-size:12px; color:#888; border-top:1px solid rgba(255,255,255,0.06); padding-top:12px;">
-                                <span>🔒 Escrow Protected & Verified</span>
-                                <span>Aanur Marketplace Security</span>
+                                <span>🔒 Escrow Protected Order</span>
+                                <span>Aanur Client Records</span>
                             </div>
                         </div>
                     `;

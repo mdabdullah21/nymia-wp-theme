@@ -30,53 +30,44 @@ if (empty($all_gigs)) {
         array(
             'id' => 1,
             'title' => 'High-Converting Website Development',
+            'slug' => 'website-development',
             'vertical' => 'Website Development',
-            'thumbnail_url' => 'https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=600&auto=format&fit=crop&q=80',
-            'pricing_tiers' => array('basic' => array('price' => 120, 'name' => 'Starter Web', 'days' => 4, 'revisions' => 2, 'bullets' => array('3 Responsive Pages', 'Mobile Optimized', 'Contact Form'))),
-            'stats' => array('rating' => 4.9, 'reviews' => 46, 'orders' => 38),
+            'thumbnail_url' => '',
+            'pricing_tiers' => array('basic' => array('price' => 199, 'name' => 'Starter Web', 'days' => 3, 'revisions' => 2, 'bullets' => array('1-Page Landing Design', 'Mobile Optimized', 'Contact Form'))),
+            'stats' => array('rating' => 4.9, 'reviews' => 15, 'orders' => 21),
         ),
         array(
             'id' => 5,
             'title' => 'Professional WordPress & WooCommerce Development',
+            'slug' => 'wordpress',
             'vertical' => 'WordPress',
-            'thumbnail_url' => 'https://images.unsplash.com/photo-1507238691740-187a5b1d37b8?w=600&auto=format&fit=crop&q=80',
-            'pricing_tiers' => array('basic' => array('price' => 85, 'name' => 'Basic Setup', 'days' => 3, 'revisions' => 3, 'bullets' => array('Theme Setup', 'WooCommerce Store', 'Speed Optimized'))),
-            'stats' => array('rating' => 5.0, 'reviews' => 64, 'orders' => 52),
+            'thumbnail_url' => '',
+            'pricing_tiers' => array('basic' => array('price' => 129, 'name' => 'Theme Customization', 'days' => 2, 'revisions' => 2, 'bullets' => array('Theme Setup', 'Speed Optimized', 'Security Check'))),
+            'stats' => array('rating' => 5.0, 'reviews' => 35, 'orders' => 49),
         ),
         array(
             'id' => 2,
             'title' => 'Product UI/UX Design & High-Fidelity Wireframing',
+            'slug' => 'ui-ux-design',
             'vertical' => 'UI/UX Design',
-            'thumbnail_url' => 'https://images.unsplash.com/photo-1581291518857-4e27b48ff24e?w=600&auto=format&fit=crop&q=80',
-            'pricing_tiers' => array('basic' => array('price' => 95, 'name' => 'Design Sprint', 'days' => 3, 'revisions' => 3, 'bullets' => array('Figma Components', 'User Flow', 'Interactive Prototype'))),
-            'stats' => array('rating' => 4.9, 'reviews' => 32, 'orders' => 29),
+            'thumbnail_url' => '',
+            'pricing_tiers' => array('basic' => array('price' => 149, 'name' => 'Design Sprint', 'days' => 3, 'revisions' => 3, 'bullets' => array('Figma Components', 'User Flow', 'Interactive Prototype'))),
+            'stats' => array('rating' => 5.0, 'reviews' => 20, 'orders' => 28),
         ),
         array(
             'id' => 9,
             'title' => 'High-Converting Shopify eCommerce Store Setup',
+            'slug' => 'shopify',
             'vertical' => 'Shopify',
-            'thumbnail_url' => 'https://images.unsplash.com/photo-1556742049-0a67c5574f73?w=600&auto=format&fit=crop&q=80',
-            'pricing_tiers' => array('basic' => array('price' => 110, 'name' => 'Store Launch', 'days' => 5, 'revisions' => 2, 'bullets' => array('Product Ingestion', 'Payment Gateway', 'Conversion UX'))),
-            'stats' => array('rating' => 4.8, 'reviews' => 28, 'orders' => 21),
+            'thumbnail_url' => '',
+            'pricing_tiers' => array('basic' => array('price' => 199, 'name' => 'Store Launch', 'days' => 5, 'revisions' => 2, 'bullets' => array('Product Setup', 'Payment Gateway', 'Conversion UX'))),
+            'stats' => array('rating' => 4.8, 'reviews' => 18, 'orders' => 24),
         ),
     );
 }
 
 // Show the top 4 services on the dashboard 1st row
 $featured_gigs = array_slice($all_gigs, 0, 4);
-
-$vertical_covers = array(
-    'Website Development' => 'https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=600&auto=format&fit=crop&q=80',
-    'WordPress'           => 'https://images.unsplash.com/photo-1507238691740-187a5b1d37b8?w=600&auto=format&fit=crop&q=80',
-    'UI/UX Design'        => 'https://images.unsplash.com/photo-1581291518857-4e27b48ff24e?w=600&auto=format&fit=crop&q=80',
-    'Shopify'             => 'https://images.unsplash.com/photo-1556742049-0a67c5574f73?w=600&auto=format&fit=crop&q=80',
-    'Flutter App'         => 'https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?w=600&auto=format&fit=crop&q=80',
-    'Graphics Design'     => 'https://images.unsplash.com/photo-1626785774573-4b799315345d?w=600&auto=format&fit=crop&q=80',
-    'SEO'                 => 'https://images.unsplash.com/photo-1571721795195-a2ca2d3370a9?w=600&auto=format&fit=crop&q=80',
-    'Webflow'             => 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=600&auto=format&fit=crop&q=80',
-    'Ads Marketing'       => 'https://images.unsplash.com/photo-1551836022-d5d88e9218df?w=600&auto=format&fit=crop&q=80',
-    'Wix'                 => 'https://images.unsplash.com/photo-1547658719-da2b51169166?w=600&auto=format&fit=crop&q=80',
-);
 
 $vertical_gradients = array(
     'Website Development' => 'linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #3b82f6 100%)',
@@ -91,7 +82,6 @@ $vertical_gradients = array(
     'Wix'                 => 'linear-gradient(135deg, #1c1917 0%, #44403c 50%, #f59e0b 100%)',
 );
 
-$specialist_names = array('Ramzan Haral', 'Tofiqul', 'Ewservices', 'Tanzin', 'Nymia Studio', 'Pro Developer');
 $services_page_url = home_url('/services/');
 ?>
 
@@ -124,28 +114,19 @@ $services_page_url = home_url('/services/');
             $tiers = $g['pricing_tiers'] ?? array();
             $basic = $tiers['basic'] ?? array();
             $starting_price = !empty($basic['price']) ? (float) $basic['price'] : 85.00;
-            $cover_img = !empty($g['thumbnail_url']) ? $g['thumbnail_url'] : ($vertical_covers[$g['vertical']] ?? '');
+            $cover_img = !empty($g['thumbnail_url']) ? $g['thumbnail_url'] : '';
             $bg_style = !empty($cover_img) 
                 ? 'background-image: url(' . esc_url($cover_img) . ');' 
                 : 'background: ' . ($vertical_gradients[$g['vertical']] ?? 'linear-gradient(135deg, #1e1e24 0%, #2b2b36 100%)') . ';';
             
-            $seller_name = $specialist_names[$idx % count($specialist_names)];
-            $seller_avatar = get_template_directory_uri() . '/assets/images/profile.png';
-            $stats = $g['stats'] ?? array('orders' => 18, 'reviews' => 14, 'rating' => 4.9);
-            // Dynamic Trust Metrics calculation from Reviews Engine
-            if (class_exists('Nymia_Marketplace_Reviews')) {
-                $gig_trust = Nymia_Marketplace_Reviews::get_gig_trust_metrics($g['id']);
-                if (!empty($gig_trust['total_reviews'])) {
-                    $stats['rating'] = (float) $gig_trust['avg_rating'];
-                    $stats['reviews'] = (int) $gig_trust['total_reviews'];
-                    if (!empty($gig_trust['total_orders'])) {
-                        $stats['orders'] = (int) $gig_trust['total_orders'];
-                    }
-                }
-            }
-            $rating = (float) ($stats['rating'] ?? 4.9);
-            $review_count = (int) ($stats['reviews'] ?? 24);
-            $order_count = (int) ($stats['orders'] ?? 18);
+            $specialist = function_exists('nymia_get_gig_specialist') ? nymia_get_gig_specialist($g) : array('name' => 'Aanur Studio', 'level' => 'Vetted Agency', 'avatar' => get_template_directory_uri() . '/assets/images/nymia-logo.jpg');
+            $seller_name = $specialist['name'];
+            $seller_level = $specialist['level'];
+            $seller_avatar = $specialist['avatar'];
+            $metrics = function_exists('nymia_get_gig_resolved_metrics') ? nymia_get_gig_resolved_metrics($g) : array('rating' => 4.9, 'reviews' => 14, 'orders' => 18);
+            $rating = $metrics['rating'];
+            $review_count = $metrics['reviews'];
+            $order_count = $metrics['orders'];
             $gig_url = esc_url(home_url('/services/' . (!empty($g['slug']) ? $g['slug'] . '/' : '?gig=' . $g['id'])));
         ?>
             <div class="nymia-gig-card nymia-dash-gig-card" data-gig-id="<?php echo esc_attr($g['id']); ?>" data-vertical="<?php echo esc_attr($g['vertical']); ?>">
@@ -183,7 +164,7 @@ $services_page_url = home_url('/services/');
                             <img src="<?php echo esc_url($seller_avatar); ?>" class="nymia-gig-specialist-avatar" alt="<?php echo esc_attr($seller_name); ?>" width="28" height="28" loading="lazy" />
                             <span class="nymia-gig-specialist-name"><?php echo esc_html($seller_name); ?></span>
                         </div>
-                        <span class="nymia-gig-specialist-level">Level 2 ◆◆</span>
+                        <span class="nymia-gig-specialist-level"><?php echo esc_html($seller_level); ?></span>
                     </div>
 
                     <!-- Gig Title -->

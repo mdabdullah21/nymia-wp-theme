@@ -25,10 +25,10 @@ $gig = !empty($args['single_gig']) ? $args['single_gig'] : get_query_var('single
 if (empty($gig) || !is_array($gig)) {
     return;
 }
-$stats = $gig['stats'] ?? (class_exists('Nymia_Marketplace_Gigs') ? Nymia_Marketplace_Gigs::get_gig_stats($gig['id']) : array('orders' => 24, 'reviews' => 18, 'rating' => '5.0'));
-$rating = (float) ($stats['rating'] ?? 5.0);
-$review_count = (int) ($stats['reviews'] ?? 18);
-$order_count = (int) ($stats['orders'] ?? 24);
+$metrics = function_exists('nymia_get_gig_resolved_metrics') ? nymia_get_gig_resolved_metrics($gig) : array('rating' => 5.0, 'reviews' => 18, 'orders' => 24);
+$rating = $metrics['rating'];
+$review_count = $metrics['reviews'];
+$order_count = $metrics['orders'];
 
 $tiers = $gig['pricing_tiers'] ?? array();
 $basic = $tiers['basic'] ?? array('name' => 'Starter Basic', 'price' => 99, 'days' => 3, 'revisions' => 2, 'bullets' => array());
@@ -37,9 +37,11 @@ $prem  = $tiers['premium'] ?? array('name' => 'Premium Enterprise', 'price' => 5
 
 $faqs = $gig['faqs'] ?? array();
 
-// Seller info
-$seller_name = 'Aanur Studio';
-$seller_avatar = get_template_directory_uri() . '/assets/images/profile.png';
+// Seller info (synced 1:1 with cards)
+$specialist = function_exists('nymia_get_gig_specialist') ? nymia_get_gig_specialist($gig) : array('name' => 'Aanur Studio', 'level' => 'Vetted Agency', 'avatar' => get_template_directory_uri() . '/assets/images/nymia-logo.jpg');
+$seller_name = $specialist['name'];
+$seller_level = $specialist['level'];
+$seller_avatar = $specialist['avatar'];
 $seller_profile_url = home_url('/profile/');
 
 // Cover image or fallback
@@ -443,7 +445,7 @@ $schema = array(
                                     <div>
                                         <div style="display: flex; align-items: center; gap: 8px;">
                                             <h3 style="margin: 0; font-size: 16px; font-weight: 700; color: #fff;"><?php echo esc_html($seller_name); ?></h3>
-                                            <span style="background: rgba(255, 122, 0, 0.15); color: #ff7a00; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 4px;">Level 2 ◆◆</span>
+                                            <span style="background: rgba(255, 122, 0, 0.15); color: #ff7a00; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 4px;"><?php echo esc_html($seller_level); ?></span>
                                         </div>
                                         <p style="margin: 4px 0 0 0; font-size: 13px; color: rgba(255, 255, 255, 0.65);">
                                             <?php esc_html_e('Verified Specialist on Aanur Marketplace', 'nymia'); ?>

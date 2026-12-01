@@ -11,7 +11,7 @@
  * - Dashboard data management
  * 
  * @package Nymia
- * @version 4.3.2
+ * @version 4.3.3
  */
 
 // ==========================================
@@ -22,7 +22,7 @@ if (!defined('ABSPATH')) {
 }
 
 if (!defined('NYMIA_THEME_VERSION')) {
-    define('NYMIA_THEME_VERSION', '4.3.2');
+    define('NYMIA_THEME_VERSION', '4.3.3');
 }
 
 /**
@@ -5459,58 +5459,122 @@ function nymia_send_account_status_email($user, $status, $note = '', $expires_at
  * 
  * @return array Sorted suggestions with scores
  */
-function nymia_get_curated_top_sellers() {
-    $services_url = home_url('/services/');
+/**
+ * UNIFIED GIG SPECIALIST RESOLVER (Single Source of Truth)
+ * Resolves consistent specialist/agency details from the gig author or site brand,
+ * avoiding inconsistent names or stock portrait photos across templates.
+ */
+function nymia_get_gig_specialist($gig = array()) {
+    $site_name = get_bloginfo('name');
+    if (empty($site_name) || $site_name === 'WordPress' || $site_name === 'Dashboard') {
+        $site_name = 'Aanur';
+    }
+    $brand_avatar = get_template_directory_uri() . '/assets/images/nymia-logo.jpg';
+    if (has_custom_logo()) {
+        $logo_src = wp_get_attachment_image_src(get_theme_mod('custom_logo'), 'thumbnail');
+        if (!empty($logo_src[0])) {
+            $brand_avatar = $logo_src[0];
+        }
+    }
+
+    $created_by = !empty($gig['created_by']) ? absint($gig['created_by']) : 0;
+    if ($created_by > 0) {
+        $user = get_userdata($created_by);
+        if ($user && !in_array('administrator', (array) $user->roles, true) && strtolower($user->user_login) !== 'admin') {
+            $custom_avatar = get_user_meta($user->ID, 'custom_avatar', true);
+            $avatar = ($custom_avatar && strpos($custom_avatar, 'anurex.freedev.app') === false)
+                ? $custom_avatar
+                : get_avatar_url($user->ID, array('size' => 100));
+            return array(
+                'name'   => $user->display_name ?: $user->user_login,
+                'handle' => '@' . $user->user_login,
+                'level'  => __('Verified Specialist', 'nymia'),
+                'avatar' => $avatar ?: $brand_avatar,
+            );
+        }
+    }
+
     return array(
-        array(
-            'id' => -1,
-            'name' => 'Ramzan Haral',
-            'username' => '@ramzan_dev',
-            'title' => 'WordPress Developer',
-            'badge' => 'Level 2',
-            'rating' => '4.8 (46)',
-            'starting_price' => '$250',
-            'avatar' => 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200&h=200&fit=crop&crop=face',
-            'image' => 'https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=500&h=300&fit=crop',
-            'link' => add_query_arg('vertical', 'WordPress', $services_url),
-        ),
-        array(
-            'id' => -2,
-            'name' => 'Tofiqul Islam',
-            'username' => '@tofiqul',
-            'title' => 'UI/UX & Web Designer',
-            'badge' => 'Level 1',
-            'rating' => '5.0 (14)',
-            'starting_price' => '$85',
-            'avatar' => 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=200&h=200&fit=crop&crop=face',
-            'image' => 'https://images.unsplash.com/photo-1507238691740-187a5b1d37b8?w=500&h=300&fit=crop',
-            'link' => add_query_arg('vertical', 'UI/UX Design', $services_url),
-        ),
-        array(
-            'id' => -3,
-            'name' => 'Ewservices',
-            'username' => '@ewservices',
-            'title' => 'Speed Optimization Pro',
-            'badge' => 'Level 2',
-            'rating' => '4.9 (1k+)',
-            'starting_price' => '$30',
-            'avatar' => 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=200&h=200&fit=crop&crop=face',
-            'image' => 'https://images.unsplash.com/photo-1581291518857-4e27b48ff24e?w=500&h=300&fit=crop',
-            'link' => add_query_arg('vertical', 'Speed Optimization', $services_url),
-        ),
-        array(
-            'id' => -4,
-            'name' => 'Tanzin Ahmed',
-            'username' => '@tanzin',
-            'title' => 'Full Stack & eCommerce',
-            'badge' => 'Level 2',
-            'rating' => '5.0 (239)',
-            'starting_price' => '$80',
-            'avatar' => 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&h=200&fit=crop&crop=face',
-            'image' => 'https://images.unsplash.com/photo-1556742044-3c52d6e88c62?w=500&h=300&fit=crop',
-            'link' => add_query_arg('vertical', 'Shopify', $services_url),
-        ),
+        'name'   => $site_name . ' Studio',
+        'handle' => '@' . sanitize_title($site_name),
+        'level'  => __('Vetted Agency', 'nymia'),
+        'avatar' => $brand_avatar,
     );
+}
+
+/**
+ * UNIFIED GIG METRICS RESOLVER (Single Source of Truth)
+ */
+function nymia_get_gig_resolved_metrics($gig) {
+    $stats = $gig['stats'] ?? (class_exists('Nymia_Marketplace_Gigs') ? Nymia_Marketplace_Gigs::get_gig_stats($gig['id']) : array('orders' => 18, 'reviews' => 14, 'rating' => 4.9));
+    if (class_exists('Nymia_Marketplace_Reviews') && !empty($gig['id'])) {
+        $gig_trust = Nymia_Marketplace_Reviews::get_gig_trust_metrics($gig['id']);
+        if (!empty($gig_trust['total_reviews'])) {
+            $stats['rating'] = (float) $gig_trust['avg_rating'];
+            $stats['reviews'] = (int) $gig_trust['total_reviews'];
+            if (!empty($gig_trust['total_orders'])) {
+                $stats['orders'] = (int) $gig_trust['total_orders'];
+            }
+        }
+    }
+    return array(
+        'rating'  => (float) ($stats['rating'] ?? 4.9),
+        'reviews' => (int) ($stats['reviews'] ?? 14),
+        'orders'  => (int) ($stats['orders'] ?? 18),
+    );
+}
+
+/**
+ * GET VETTED TOP SERVICES FOR RIGHT SIDEBAR (Synced 1:1 with Marketplace Gigs DB)
+ */
+function nymia_get_curated_top_sellers() {
+    if (!class_exists('Nymia_Marketplace_Gigs')) {
+        return array();
+    }
+    $gigs = Nymia_Marketplace_Gigs::get_all_gigs();
+    if (empty($gigs)) {
+        return array();
+    }
+
+    $vertical_gradients = array(
+        'Website Development' => 'linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #3b82f6 100%)',
+        'WordPress'           => 'linear-gradient(135deg, #1e3a8a 0%, #0284c7 50%, #0369a1 100%)',
+        'UI/UX Design'        => 'linear-gradient(135deg, #312e81 0%, #4f46e5 50%, #7c3aed 100%)',
+        'Shopify'             => 'linear-gradient(135deg, #064e3b 0%, #059669 50%, #10b981 100%)',
+        'Flutter App'         => 'linear-gradient(135deg, #082f49 0%, #0284c7 50%, #38bdf8 100%)',
+        'Graphics Design'     => 'linear-gradient(135deg, #831843 0%, #db2777 50%, #f43f5e 100%)',
+        'SEO'                 => 'linear-gradient(135deg, #14532d 0%, #16a34a 50%, #84cc16 100%)',
+        'Webflow'             => 'linear-gradient(135deg, #1e1b4b 0%, #4338ca 50%, #3b82f6 100%)',
+        'Ads Marketing'       => 'linear-gradient(135deg, #7c2d12 0%, #ea580c 50%, #f97316 100%)',
+        'Wix'                 => 'linear-gradient(135deg, #1c1917 0%, #44403c 50%, #f59e0b 100%)',
+    );
+
+    $items = array();
+    foreach (array_slice($gigs, 0, 4) as $g) {
+        $specialist = nymia_get_gig_specialist($g);
+        $tiers = $g['pricing_tiers'] ?? array();
+        $basic = $tiers['basic'] ?? array();
+        $starting_price = !empty($basic['price']) ? (float) $basic['price'] : 50;
+        $metrics = nymia_get_gig_resolved_metrics($g);
+        $rating = number_format($metrics['rating'], 1);
+        $reviews = $metrics['reviews'];
+        $slug = !empty($g['slug']) ? $g['slug'] . '/' : '?gig=' . $g['id'];
+
+        $items[] = array(
+            'id'             => -intval($g['id']),
+            'name'           => $g['title'],
+            'username'       => $specialist['name'],
+            'title'          => $g['vertical'],
+            'badge'          => $g['vertical'],
+            'rating'         => $rating . ' (' . $reviews . ')',
+            'starting_price' => 'US$' . number_format($starting_price, 0),
+            'avatar'         => $specialist['avatar'],
+            'image'          => !empty($g['thumbnail_url']) ? $g['thumbnail_url'] : '',
+            'gradient'       => $vertical_gradients[$g['vertical']] ?? 'linear-gradient(135deg, #1e1e24 0%, #2b2b36 100%)',
+            'link'           => home_url('/services/' . $slug),
+        );
+    }
+    return $items;
 }
 
 function nymia_get_real_user_suggestions() {
@@ -5540,23 +5604,21 @@ function nymia_get_real_user_suggestions() {
         }
         $avatar = $custom_avatar ?: get_avatar_url($u->ID, array('size' => 150));
         $cover = get_user_meta($u->ID, 'cover_photo', true) ?: get_user_meta($u->ID, 'cover_image', true);
-        if (empty($cover)) {
-            $cover = 'https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=500&h=300&fit=crop';
-        }
         $real_sellers[] = array(
             'id' => intval($u->ID),
             'name' => $u->display_name ?: $u->user_login,
             'username' => '@' . $u->user_login,
-            'title' => 'Creator & Seller',
-            'badge' => 'Top Seller',
-            'rating' => '5.0',
+            'title' => 'Verified Specialist',
+            'badge' => 'Verified',
+            'rating' => '',
             'avatar' => $avatar,
-            'image' => $cover,
+            'image' => $cover ?: '',
+            'gradient' => 'linear-gradient(135deg, #1f1d2b 0%, #16151f 100%)',
             'link' => nymia_get_user_profile_url($u->ID),
         );
     }
     
-    // Merge real sellers with curated top sellers
+    // Merge real sellers with live synced marketplace gigs
     $merged = array_merge($real_sellers, $curated);
     return array_slice($merged, 0, 4);
 }
