@@ -81,12 +81,12 @@ let nymiaNotifications = {
         // Load notification count on page load
         this.loadCount();
 
-        // Auto-refresh count every 30 seconds
+        // Auto-refresh count every 60 seconds (only when tab is visible)
         setInterval(() => {
-            if (!this.isOpen) {
+            if (!this.isOpen && !document.hidden) {
                 this.loadCount();
             }
-        }, 30000);
+        }, 60000);
     },
 
     toggle: function () {

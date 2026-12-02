@@ -361,7 +361,17 @@ jQuery(document).ready(function($) {
         endAudioCall(false, labelCallEnded);
     }
 
+    let callPollInFlight = false;
     function pollCallSignals() {
+        if (document.hidden || callPollInFlight) return;
+        if (callState === 'idle' && !$('#nymia-chat-modal').is(':visible')) {
+            try {
+                const lastCallTs = parseInt(localStorage.getItem('aanur_call_poll_ts') || '0', 10);
+                if (Date.now() - lastCallTs < 25000) return;
+                localStorage.setItem('aanur_call_poll_ts', String(Date.now()));
+            } catch (e) {}
+        }
+        callPollInFlight = true;
         const formData = new FormData();
         formData.append('action', 'nymia_poll_chat_call_signals');
         formData.append('nonce', chatNonce);
@@ -376,8 +386,20 @@ jQuery(document).ready(function($) {
                 const typePriority = { 'offer': 1, 'answer': 2, 'ice': 3, 'reject': 4, 'hangup': 5, 'cancel': 6 };
                 const signals = response.data.signals.slice().sort((a, b) => (typePriority[a.type] || 99) - (typePriority[b.type] || 99));
                 signals.forEach(handleCallSignal);
+            },
+            complete: function() {
+                callPollInFlight = false;
             }
         });
+    }
+
+    function scheduleCallPoll() {
+        if (callPollInterval) clearTimeout(callPollInterval);
+        const delay = (callState !== 'idle') ? 1500 : ($('#nymia-chat-modal').is(':visible') ? 5000 : 45000);
+        callPollInterval = setTimeout(function() {
+            pollCallSignals();
+            scheduleCallPoll();
+        }, delay);
     }
 
     async function handleCallSignal(event) {
@@ -435,8 +457,7 @@ jQuery(document).ready(function($) {
         endAudioCall(true, labelCallEnded);
     });
     if (window.RTCPeerConnection) {
-        pollCallSignals();
-        callPollInterval = setInterval(pollCallSignals, 1200);
+        scheduleCallPoll();
     }
 
     function fetchChatStatus(userId) {
@@ -462,6 +483,13 @@ jQuery(document).ready(function($) {
     }
 
     function pingChatActivity() {
+        if (document.hidden) return;
+        try {
+            const lastPing = parseInt(localStorage.getItem('aanur_chat_ping_ts') || '0', 10);
+            if (Date.now() - lastPing < 45000) return;
+            localStorage.setItem('aanur_chat_ping_ts', String(Date.now()));
+        } catch (e) {}
+
         const formData = new FormData();
         formData.append('action', 'nymia_chat_ping');
         formData.append('nonce', chatNonce);
@@ -476,7 +504,7 @@ jQuery(document).ready(function($) {
     }
 
     pingChatActivity();
-    setInterval(pingChatActivity, 30000);
+    setInterval(pingChatActivity, 60000);
     
     // Open chat with user
     window.openChat = function(userId, userName, userAvatar, isOnline = null, lastActiveHuman = '') {
@@ -493,9 +521,12 @@ jQuery(document).ready(function($) {
         fetchChatStatus(userId);
         loadMessages();
         
-        // Start auto-refresh
+        // Start auto-refresh while chat modal is open
         if (messageInterval) clearInterval(messageInterval);
-        messageInterval = setInterval(loadMessages, 2000);
+        messageInterval = setInterval(loadMessages, 3000);
+        if (window.RTCPeerConnection) {
+            scheduleCallPoll();
+        }
         
         // Focus input
         setTimeout(() => $('#nymia-chat-input').focus(), 400);
@@ -539,20 +570,34 @@ jQuery(document).ready(function($) {
     // Close conversations drawer
     $('#nymia-conversations-close').on('click', function() {
         $('#nymia-conversations-drawer').fadeOut(300);
+        if (conversationsInterval) clearInterval(conversationsInterval);
+        conversationsInterval = setInterval(function() {
+            if (!document.hidden) loadConversations(false);
+        }, 60000);
     });
     
     // Show conversations drawer
     function showConversations() {
         $('#nymia-conversations-drawer').fadeIn(300);
-        loadConversations();
+        loadConversations(true);
         
-        // Start auto-refresh conversations
+        // Refresh faster only while drawer is open and tab is visible
         if (conversationsInterval) clearInterval(conversationsInterval);
-        conversationsInterval = setInterval(loadConversations, 3000);
+        conversationsInterval = setInterval(function() {
+            if (!document.hidden) loadConversations(true);
+        }, 10000);
     }
     
     // Load conversations
-    function loadConversations() {
+    function loadConversations(force) {
+        if (document.hidden && !force) return;
+        if (!force) {
+            try {
+                const lastConvTs = parseInt(localStorage.getItem('aanur_conv_poll_ts') || '0', 10);
+                if (Date.now() - lastConvTs < 45000) return;
+                localStorage.setItem('aanur_conv_poll_ts', String(Date.now()));
+            } catch (e) {}
+        }
         const formData = new FormData();
         formData.append('action', 'nymia_get_chat_conversations');
         formData.append('nonce', chatNonce);
@@ -711,10 +756,12 @@ jQuery(document).ready(function($) {
         noticeContainer.data('dismissTimeout', timeout);
     }
     
-    // Load conversations on page load
-    loadConversations();
+    // Load conversations on page load (and slow 60s background refresh while visible)
+    if (!document.hidden) loadConversations(false);
     if (conversationsInterval) clearInterval(conversationsInterval);
-    conversationsInterval = setInterval(loadConversations, 3000);
+    conversationsInterval = setInterval(function() {
+        if (!document.hidden) loadConversations(false);
+    }, 60000);
     
     // Send message
     function sendMessage() {
@@ -766,7 +813,7 @@ jQuery(document).ready(function($) {
     
     // Load messages
     function loadMessages() {
-        if (!currentRecipientId) return;
+        if (!currentRecipientId || document.hidden) return;
         
         const formData = new FormData();
         formData.append('action', 'nymia_get_chat_messages');

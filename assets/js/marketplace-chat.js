@@ -333,7 +333,7 @@
             const intervalSec = (window.nymiaMarketplace && window.nymiaMarketplace.heartbeatSeconds) || 50;
 
             this.heartbeatTimer = setInterval(function() {
-                if (self.isUserLoggedIn()) {
+                if (!document.hidden && self.isUserLoggedIn()) {
                     $.ajax({
                         url: window.nymiaMarketplace.ajaxUrl,
                         type: 'GET',
@@ -914,7 +914,7 @@
             this.stopPolling();
 
             this.pollTimer = setInterval(function() {
-                if (!self.activeThreadId || self.isPolling) return;
+                if (document.hidden || !self.activeThreadId || self.isPolling) return;
 
                 // Adjust polling rate: fast when active (3s), relaxed when idle (15s)
                 const isIdle = (Date.now() - self.lastInteractionTs) > 45000;
