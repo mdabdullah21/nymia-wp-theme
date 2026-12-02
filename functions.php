@@ -11,7 +11,7 @@
  * - Dashboard data management
  * 
  * @package Nymia
- * @version 4.3.7
+ * @version 4.3.8
  */
 
 // ==========================================
@@ -22,7 +22,7 @@ if (!defined('ABSPATH')) {
 }
 
 if (!defined('NYMIA_THEME_VERSION')) {
-    define('NYMIA_THEME_VERSION', '4.3.7');
+    define('NYMIA_THEME_VERSION', '4.3.8');
 }
 
 /**
@@ -9899,8 +9899,8 @@ function aanur_marketplace_seo_meta() {
             }
         }
 
-        // Virtual routes (/help, /contact, or no queried post) do not emit WP core rel_canonical(), so emit canonical explicitly
-        if ((!is_singular() || in_array($req_path, array('help', 'contact'), true) || !get_queried_object_id()) && !empty($canonical_url)) {
+        // Virtual routes (!is_singular() or no queried post) do not emit WP core rel_canonical(), so emit canonical explicitly
+        if ((!is_singular() || !get_queried_object_id()) && !empty($canonical_url)) {
             echo '<link rel="canonical" href="' . esc_url($canonical_url) . '" />' . "\n";
         }
 
@@ -9931,7 +9931,7 @@ function aanur_marketplace_seo_meta() {
                         'contactPoint' => array(
                             '@type'       => 'ContactPoint',
                             'contactType' => 'customer support',
-                            'email'       => 'support@aanur.com',
+                            'email'       => (strpos((string) get_option('admin_email', ''), 'aanur') !== false ? get_option('admin_email') : 'aanursoft@gmail.com'),
                         ),
                     ),
                     array(

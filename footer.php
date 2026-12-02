@@ -44,8 +44,8 @@ if (is_page('messages') || is_page_template('page-messages.php') || (isset($_SER
                 </div>
                 <p class="nymia-footer-description"><?php esc_html_e('Connect with vetted top-tier talent, browse professional gigs, and scale your business on Aanur.', 'nymia'); ?></p>
                 <?php
-                $admin_email_footer = get_option('admin_email', 'support@aanur.com');
-                $support_email_footer = (strpos($admin_email_footer, 'aanur') !== false) ? $admin_email_footer : 'support@aanur.com';
+                $admin_email_footer = get_option('admin_email', 'aanursoft@gmail.com');
+                $support_email_footer = (strpos($admin_email_footer, 'aanur') !== false) ? $admin_email_footer : 'aanursoft@gmail.com';
                 ?>
                 <div style="margin-top: 12px; font-size: 13px; color: rgba(255,255,255,0.68); display: flex; flex-direction: column; gap: 4px;">
                     <span>📧 <a href="mailto:<?php echo esc_attr($support_email_footer); ?>" style="color: #FF8A65; text-decoration: none;"><?php echo esc_html($support_email_footer); ?></a></span>

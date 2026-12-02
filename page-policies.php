@@ -256,8 +256,8 @@ $brand_name = get_bloginfo('name') ?: 'Aanur';
                 <h3><?php esc_html_e('Questions About Our Policies or Need Help?', 'nymia'); ?></h3>
                 <p><?php esc_html_e('If you have any questions or require assistance, please contact our support team at:', 'nymia'); ?></p>
                 <?php 
-                $admin_email = get_option('admin_email', 'support@aanur.com');
-                $contact_email = (strpos($admin_email, 'aanur') !== false) ? $admin_email : 'support@aanur.com';
+                $admin_email = get_option('admin_email', 'aanursoft@gmail.com');
+                $contact_email = (strpos($admin_email, 'aanur') !== false) ? $admin_email : 'aanursoft@gmail.com';
                 ?>
                 <a href="mailto:<?php echo esc_attr($contact_email); ?>" class="nymia-contact-email"><?php echo esc_html($contact_email); ?></a>
             </div>

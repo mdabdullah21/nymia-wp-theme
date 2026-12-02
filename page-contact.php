@@ -128,6 +128,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['aanur_contact_nonce']
                             <h3 style="margin: 0 0 16px 0; font-size: 18px; font-weight: 700; color: #fff;"><?php esc_html_e('Support Channels', 'nymia'); ?></h3>
 
                             <div style="margin-bottom: 20px;">
+                                <div style="font-weight: 700; font-size: 14px; color: #ff7a00; margin-bottom: 4px;">📧 <?php esc_html_e('Email Support', 'nymia'); ?></div>
+                                <p style="margin: 0; font-size: 13px; color: rgba(255,255,255,0.7); line-height: 1.5;">
+                                    <a href="mailto:aanursoft@gmail.com" style="color: #FF8A65; text-decoration: none; font-weight: 600;">aanursoft@gmail.com</a>
+                                </p>
+                            </div>
+
+                            <div style="margin-bottom: 20px;">
                                 <div style="font-weight: 700; font-size: 14px; color: #ff7a00; margin-bottom: 4px;">💬 <?php esc_html_e('Direct Chat', 'nymia'); ?></div>
                                 <p style="margin: 0; font-size: 13px; color: rgba(255,255,255,0.7); line-height: 1.5;">
                                     <?php esc_html_e('Logged-in clients can message their specialists directly within each active order workspace.', 'nymia'); ?>
